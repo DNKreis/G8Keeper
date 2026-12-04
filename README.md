@@ -120,7 +120,7 @@ segment.
 
 ## Run locally, without Docker
 
-Node.js 24 or later (runs the TypeScript sources directly).
+Node.js 26 or later (runs the TypeScript sources directly).
 
 ```bash
 npm install

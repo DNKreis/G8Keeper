@@ -1,9 +1,9 @@
-# Node 24 runs the TypeScript sources directly (type stripping): no build
+# Node 26 runs the TypeScript sources directly (type stripping): no build
 # step, no dist folder.
 #
 # Node version pinned to the minor: patches of this minor come on their
 # own; a minor or major upgrade goes through a PR (Renovate).
-ARG NODE_IMAGE=node:24.23-slim
+ARG NODE_IMAGE=node:26.14-slim
 
 # --- Production dependencies, from the lockfile ---
 # On the build machine's platform: the dependencies are plain JavaScript
