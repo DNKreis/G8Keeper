@@ -131,7 +131,7 @@ empêche le démarrage, avec un message qui ne révèle jamais un segment.
 
 ## Lancer en local, sans Docker
 
-Node.js 24 ou plus récent (exécute directement le TypeScript).
+Node.js 26 ou plus récent (exécute directement le TypeScript).
 
 ```bash
 npm install
