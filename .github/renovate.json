@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommitsDisabled", "helpers:pinGitHubActionDigestsToSemver"],
+  "timezone": "Europe/Paris",
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "3 days",
+  "labels": ["dependencies"],
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
+  "packageRules": [
+    {
+      "description": "One PR a week for everything that is not a major version",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "groupName": "non-major dependencies"
+    },
+    {
+      "description": "Node.js: LTS versions (even majors) only, image and CI together",
+      "matchPackageNames": ["node", "@types/node"],
+      "allowedVersions": "/^\\d*[02468](\\.|-|$)/",
+      "groupName": "Node.js"
+    }
+  ]
+}

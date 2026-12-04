@@ -1,0 +1,31 @@
+{
+  "name": "g8keeper-extension",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Chrome and Firefox extension to play the G8Keeper knock sequence",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "sign:firefox": "node --env-file-if-exists=.env.local scripts/sign-firefox.mjs",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "postinstall": "wxt prepare"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.9.0",
+    "wxt": "^0.21.5"
+  },
+  "overrides": {
+    "multimatch": {
+      "minimatch": "^11.0.10"
+    }
+  }
+}

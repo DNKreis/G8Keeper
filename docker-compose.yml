@@ -1,0 +1,31 @@
+services:
+  g8keeper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: g8keeper
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Persistence of pending Fortigate removals (see
+      # fortigatePersistence.ts): without this volume, a container restart
+      # during the bridge window would leave the IP allowed on the
+      # firewall indefinitely.
+      - ./data:/app/data
+    ports:
+      # IMPORTANT: published on 127.0.0.1 only, never on 0.0.0.0.
+      # This app only makes sense when reached through Traefik; exposing
+      # it on every interface would allow contacting it directly, around
+      # the reverse proxy (and so break the whole invisibility/filtering
+      # principle). Anyone reaching the host could also forge
+      # X-Forwarded-For (TRUST_PROXY_HOPS trusts it) and choose the IP the
+      # app sees.
+      # Adapt the host port (on the left) to what your Traefik config expects.
+      - 127.0.0.1:3000:3000
+      # Healthcheck and metrics port (GET /metrics): also published on
+      # 127.0.0.1 only. It must NEVER be reachable from the Internet: the
+      # metrics tell about G8Keeper's activity. Open it to your
+      # monitoring only (internal network), and never merge it with the
+      # main port above.
+      - 127.0.0.1:31547:31547

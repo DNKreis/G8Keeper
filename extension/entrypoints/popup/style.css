@@ -1,0 +1,12 @@
+body { width: 360px; }
+#app { padding: 0.75rem; }
+header { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; }
+header h1 { font-size: 1.05rem; flex: 1; }
+.instance { padding: 0.65rem 0.75rem; border-left-width: 4px; }
+.instance + .instance { margin-top: 0.5rem; }
+.instance .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.instance .status { font-size: 0.85em; margin-top: 0.35rem; }
+.durations { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+.durations button { flex: 1; }
+.empty { text-align: center; padding: 1.25rem 0.5rem; }
+form.unlock { padding: 0.5rem 0; }
