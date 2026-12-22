@@ -1,0 +1,53 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = "io.github.dnkreis.g8keeper"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+    buildToolsVersion = "37.0.0"
+
+    defaultConfig {
+        // Permanent once installed: changing it makes another app.
+        applicationId = "io.github.dnkreis.g8keeper"
+        // Android 11: first version where a key can ask for biometrics or the device PIN.
+        minSdk = 30
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildTypes {
+        release {
+            // Private use, no store: signed with the key Android tools create on
+            // the build machine (~/.android/debug.keystore). Updates only install
+            // over an APK signed with the same key, so that file must be kept.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    lint {
+        warningsAsErrors = false
+        abortOnError = true
+    }
+}
+
+dependencies {
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
+    testImplementation(libs.junit)
+}

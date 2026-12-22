@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: an open gate, inside the adaptive icon's 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M36,76V48a18,18 0,0 1,36 0v28h-7V48a11,11 0,0 0,-22 0v28z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M54,54a5,5 0,0 1,3 9v13h-6V63a5,5 0,0 1,3 -9z" />
+</vector>

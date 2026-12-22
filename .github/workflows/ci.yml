@@ -89,6 +89,28 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
 
+  android:
+    name: Android app (lint, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # The Android SDK is preinstalled on the runner; Gradle fetches what
+      # is missing. Debug build: release signing never happens here.
+      - name: Lint, tests, debug build
+        run: ./gradlew lintDebug testDebugUnitTest assembleDebug
+
   image:
     name: The image builds, starts and stays invisible
     runs-on: ubuntu-latest
