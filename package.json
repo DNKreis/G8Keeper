@@ -1,6 +1,6 @@
 {
   "name": "g8keeper",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Remote access gate driven by a secret URL sequence",
   "license": "AGPL-3.0-or-later",
   "type": "module",
