@@ -1,0 +1,38 @@
+{
+  "password": "Clé d'élève 🔑",
+  "instances": [
+    {
+      "id": "i1",
+      "name": "Maison é",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    {
+      "id": "i2",
+      "name": "Office",
+      "color": "#15803d",
+      "baseUrl": "https://gate2.example.com:8443",
+      "paths": [
+        "/one-aaaa",
+        "/two_bbbb",
+        "/three-cc",
+        "/four-ddd"
+      ],
+      "delayMs": 0,
+      "probeUrl": ""
+    }
+  ],
+  "settings": {
+    "autoLockMinutes": 30,
+    "periodicProbe": true,
+    "probeIntervalMinutes": 10,
+    "probeTimeoutMs": 4500
+  }
+}

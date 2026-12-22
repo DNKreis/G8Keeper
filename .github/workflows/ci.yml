@@ -106,6 +106,17 @@ jobs:
           java-version: 21
           cache: gradle
 
+      # The tests also play the sequence against the real server.
+      - name: Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install the server
+        working-directory: .
+        run: npm ci
+
       # The Android SDK is preinstalled on the runner; Gradle fetches what
       # is missing. Debug build: release signing never happens here.
       - name: Lint, tests, debug build

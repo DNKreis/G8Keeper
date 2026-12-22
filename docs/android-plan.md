@@ -97,9 +97,15 @@ Points à traiter, au-delà de la copie de `extension/lib/knock.ts` :
 - **Redirection contrôlée.** Suivie uniquement vers `/success` sur la même
   origine.
 - **Ni cache ni cookies**, comme l'extension.
+- **Une connexion par requête, une seule adresse.** Le serveur ferme vite une
+  connexion inactive : la réutiliser risquerait un échec ambigu. La première
+  adresse qui répond (IPv4 ou IPv6) est gardée pour toute la suite.
 - **HTTP en clair** : Android le bloque par défaut. Proposition : HTTPS
   obligatoire dans la version publiée. Une instance `http://` importée est
   signalée et refusée. C'est la seule différence de règles avec l'extension.
+- **URL de test en `http://`** : autorisée, elle ne porte aucun secret. À
+  l'étape 4, Android devra donc laisser passer le HTTP pour l'appli ; c'est le
+  code, déjà testé, qui refuse d'y jouer la séquence.
 - **Test d'accès** : toute réponse HTTP vaut « joignable ». Une erreur de
   certificat aussi, puisque le serveur a répondu.
 - **Adresse locale comme URL de test** : à partir d'Android 17, une appli qui
@@ -152,7 +158,7 @@ Points à traiter, au-delà de la copie de `extension/lib/knock.ts` :
   est plus complexe à gérer. Ton téléphone est entre Android 14 et 16.
 - Identifiant : `io.github.dnkreis.g8keeper`. **Définitif** dès la
   première installation : le changer crée une autre appli.
-- Dépendances limitées à AndroidX et à un client HTTP.
+- Dépendances limitées à AndroidX, OkHttp (HTTP) et kotlinx (JSON, coroutines).
 
 | Partie | Rôle | Équivalent dans l'extension |
 |---|---|---|

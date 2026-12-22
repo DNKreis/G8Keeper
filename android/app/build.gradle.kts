@@ -49,5 +49,16 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.okhttp.tls)
+}
+
+// Read by the tests from outside this project: a change there runs them again.
+tasks.withType<Test>().configureEach {
+    inputs.dir(rootDir.resolve("../contract")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("../src")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
