@@ -40,7 +40,8 @@ function isDuplicateError(responseText: string): boolean {
 
 interface HipeEntry {
   _id: string;
-  value: string;
+  /** Address with its prefix, e.g. "203.0.113.4/32" (`value` only exists in the creation request). */
+  cidr: string;
   list: string;
   source: string;
   active: boolean;
@@ -89,7 +90,7 @@ async function extendExistingEntry(ip: string, expiresAt: string, duration: Trus
     // The search may return other entries (networks covering the IP, or
     // addresses that merely contain it as text): only the exact entry is kept.
     const entry = (payload.data ?? []).find(
-      (e) => e.prefixLength === (e.version === 4 ? 32 : 128) && sameAddress(e.value, ip),
+      (e) => e.prefixLength === (e.version === 4 ? 32 : 128) && sameAddress(e.cidr, ip),
     );
 
     if (!entry) {

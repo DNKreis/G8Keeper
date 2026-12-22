@@ -10,10 +10,11 @@ const IN_6H = "2026-10-25T18:00:00.000Z";
 
 const duplicate = () => json(409, { code: "ip.duplicate", title: "Conflict" });
 
+/** An entry as HiPe returns it: the address is in `cidr`, always with its prefix (`value` only exists on creation). */
 function entry(overrides: Record<string, unknown> = {}) {
   return {
     _id: "e1",
-    value: "203.0.113.11",
+    cidr: "203.0.113.11/32",
     list: "whitelist",
     source: "script",
     active: true,
@@ -82,7 +83,7 @@ describe("notifyHipe: creation", () => {
 
 describe("notifyHipe: IP already known to HiPe (409 ip.duplicate)", () => {
   it("extends the exact temporary whitelist entry", async () => {
-    const { calls } = hipeWithExisting([entry({ _id: "net", prefixLength: 24 }), entry({ _id: "abc/1" })]);
+    const { calls } = hipeWithExisting([entry({ _id: "net", cidr: "203.0.113.0/24", prefixLength: 24 }), entry({ _id: "abc/1" })]);
     await notifyHipe("203.0.113.11", "1h");
 
     expect(calls.map((c) => c.method)).toEqual(["POST", "GET", "PUT"]);
@@ -95,15 +96,15 @@ describe("notifyHipe: IP already known to HiPe (409 ip.duplicate)", () => {
   });
 
   it("recognises the exact entry of an IPv6 address (/128)", async () => {
-    const { calls } = hipeWithExisting([entry({ value: "2001:DB8:0:0:0:0:0:1", version: 6, prefixLength: 128 })]);
+    const { calls } = hipeWithExisting([entry({ cidr: "2001:DB8:0:0:0:0:0:1/128", version: 6, prefixLength: 128 })]);
     await notifyHipe("2001:db8::1", "1h");
     expect(calls.map((c) => c.method)).toEqual(["POST", "GET", "PUT"]);
   });
 
   it.each([
-    ["only a network contains it", [entry({ prefixLength: 24 })]],
-    ["the search only returns a neighbour", [entry({ value: "203.0.113.111" })]],
-    ["the entry has no readable value", [entry({ value: undefined })]],
+    ["only a network contains it", [entry({ cidr: "203.0.113.0/24", prefixLength: 24 })]],
+    ["the search only returns a neighbour", [entry({ cidr: "203.0.113.111/32" })]],
+    ["the entry has no readable address", [entry({ cidr: undefined })]],
     ["the entry was not created by G8Keeper", [entry({ source: "manual" })]],
     ["no entry is found", []],
     ["the entry is on the blacklist", [entry({ list: "blacklist" })]],
