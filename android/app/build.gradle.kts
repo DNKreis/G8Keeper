@@ -19,7 +19,7 @@ android {
         // URL) needs a permission, which cannot be asked only when useful since
         // a host name may point to a local address.
         targetSdk = 36
-        versionCode = 6
+        versionCode = 7
         versionName = "0.1.0"
     }
 
@@ -30,9 +30,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Private use, no store: signed with the key Android tools create on
-            // the build machine (~/.android/debug.keystore). Updates only install
-            // over an APK signed with the same key, so that file must be kept.
+            // Installable as is on one's own phone, with the key Android tools
+            // create on the build machine (~/.android/debug.keystore). The published
+            // APK is signed again with G8Keeper's key: scripts/sign-release.ps1.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

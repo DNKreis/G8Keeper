@@ -196,21 +196,22 @@ Points à traiter, au-delà de la copie de `extension/lib/knock.ts` :
 
 ## 7. Distribution
 
-Usage privé : pas de compte développeur Google, pas de publication de l'APK.
+APK publié dans les releases GitHub, sans compte développeur Google.
 
 ### 7.1 Signature
 
-Android refuse tout APK non signé, mais la signature est automatique : les
-outils créent une clé sur ce PC (`~/.android/debug.keystore`). Rien à saisir.
-Une mise à jour ne s'installe que si elle porte la même clé : garder une copie
-de ce fichier. Perdu, il faut désinstaller l'appli puis réimporter.
+- APK publié : clé propre à G8Keeper (`~/.android/g8keeper-release.p12`),
+  protégée par un mot de passe. Clé ou mot de passe perdu : plus de mise à
+  jour possible par-dessus l'appli installée.
+- Compilation locale : clé créée par les outils Android
+  (`~/.android/debug.keystore`), réservée à son propre téléphone.
+- Tag `android-vX.Y.Z`, jamais « latest » : les liens de l'extension visent
+  la dernière release.
 
 ### 7.2 Installation
 
-1. Compiler l'APK sur ce PC et le copier sur le téléphone.
-2. L'ouvrir depuis le gestionnaire de fichiers et autoriser celui-ci à
-   installer des applis inconnues (une seule fois).
-3. Mise à jour : même geste avec le nouvel APK, la configuration est gardée.
+Voir `android/README.fr.md`. Mise à jour : installer le nouvel APK
+par-dessus l'ancien, la configuration est gardée.
 
 **À prévoir en 2027.** Google étendra au monde entier le blocage des applis de
 développeurs non vérifiés, mises à jour comprises. Pas de date connue pour la
@@ -220,7 +221,8 @@ d'Android (24 h d'attente, puis illimité), ou installer par câble avec ADB.
 ### 7.3 Dépôt
 
 - Versions propres à l'appli, indépendantes du serveur et de l'extension.
-- CI : une tâche de plus (analyse, tests, compilation), sans APK publié.
+- CI : une tâche de plus (analyse, tests, compilation). L'APK publié est compilé et signé
+  hors CI : la clé ne quitte pas le PC.
 - Documentation : `android/README.md` et `README.fr.md`, plus un lien dans
   les README principaux.
 
@@ -245,7 +247,7 @@ Les étapes 1 et 6 demandent un essai sur ton téléphone.
 |---|---|
 | Téléphone | Android 14 à 16 |
 | Empreinte | Redemandée après quelques minutes (5 par défaut, réglable) |
-| Distribution | Privée : APK installé depuis le téléphone, sans compte Google |
+| Distribution | APK dans les releases GitHub, clé dédiée, sans compte Google |
 | Périmètre de la version 1 | Inchangé (section 1) |
 | Identifiant de l'appli | `io.github.dnkreis.g8keeper` |
 

@@ -113,7 +113,7 @@ Mozilla, Chrome archive) are attached to the
 The [`android/`](android/README.md) folder holds an Android app that plays
 the same sequence from a home screen shortcut or a quick settings tile,
 protected by the phone's fingerprint. It imports the extension's encrypted
-export. No APK is published: build it yourself.
+export. The APK is attached to the [Android releases](https://github.com/DNKreis/G8Keeper/releases?q=%22Android+app%22&expanded=true).
 
 ## Configuration
 

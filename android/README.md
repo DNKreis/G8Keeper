@@ -42,34 +42,60 @@ and offers the trust duration choice. It is the phone counterpart of the
 
 ## Installation
 
-No APK is published: build it, then install it on the phone.
-
-1. Build (see below) and copy
-   `app/build/outputs/apk/release/app-release.apk` to the phone.
-2. Open it from the file manager and allow that app to install unknown
-   apps.
+1. On the phone, download `g8keeper-android.apk` from the
+   [Android releases](https://github.com/DNKreis/G8Keeper/releases?q=%22Android+app%22&expanded=true).
+2. Open it and allow the browser or file manager to install unknown apps.
+   Play Protect may warn about an app it does not know.
 3. In the extension: options → export. Copy the file to the phone, then
    **Import from the extension**. Delete the file afterwards.
 4. **More** → **Add to home screen** for a shortcut; **Settings** →
    **Add the quick settings tile** for the tile (Android 13 or later;
    before, edit the quick settings panel).
 
-**Update**: install the new APK over the old one, the configuration is
-kept. It must be signed with the same key: Android's tools create it on
-the first build, in `~/.android/debug.keystore`. Keep a copy of that file.
-Without it, the app has to be uninstalled and set up again.
+**Update**: the app does not update by itself. Install the APK of the new
+release over the old one, the configuration is kept.
+
+The app is not registered with Google. Android is due to restrict such
+installs worldwide in 2027: its advanced mode or ADB will then be needed.
 
 ## Build
 
 Requires a JDK 21 and the Android SDK (platform 37.2, build tools 37.0.0),
 whose path goes in `ANDROID_HOME` or in `local.properties`
-(`sdk.dir=…`). Bump `versionCode` in `app/build.gradle.kts` for each
-update.
+(`sdk.dir=…`).
 
 ```bash
 cd android
 ./gradlew assembleRelease
 ```
+
+The APK is in `app/build/outputs/apk/release/`. It is signed with the key
+Android's tools create on the build machine (`~/.android/debug.keystore`):
+it can be installed as is, but not over the published app, whose key is
+different.
+
+### Publishing a release (maintainers)
+
+The app is versioned apart from the server and the extension: its tags are
+`android-vX.Y.Z`.
+
+1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`, merge
+   into `main`, then build from there.
+2. Sign with G8Keeper's key, with `JAVA_HOME` and `ANDROID_HOME` set. The
+   first run creates the key in `~/.android/g8keeper-release.p12`: keep a
+   copy of it and of its password, no update is possible without them.
+
+   ```powershell
+   pwsh -File scripts/sign-release.ps1
+   ```
+3. Publish. **Never as "latest"**: the extension's download links point to
+   the latest release.
+
+   ```powershell
+   git tag -a android-vX.Y.Z -m "Android app X.Y.Z"
+   git push origin android-vX.Y.Z
+   gh release create android-vX.Y.Z app/build/outputs/g8keeper-android.apk --verify-tag --latest=false --title "Android app X.Y.Z"
+   ```
 
 ## Tests
 
