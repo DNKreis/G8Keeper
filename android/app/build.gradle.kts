@@ -16,7 +16,7 @@ android {
         // Android 11: first version where a key can ask for biometrics or the device PIN.
         minSdk = 30
         targetSdk = 37
-        versionCode = 2
+        versionCode = 3
         versionName = "0.1.0"
     }
 
@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.okhttp.tls)
 }

@@ -119,6 +119,8 @@ Points à traiter, au-delà de la copie de `extension/lib/knock.ts` :
 - Configuration chiffrée en AES-256-GCM, avec une clé du Keystore Android
   qui ne peut pas en sortir.
 - La clé n'est utilisable qu'après empreinte, visage fort ou code du téléphone.
+- Cette clé protège une clé de données, qui chiffre la configuration :
+  enregistrer une modification ne redemande pas l'empreinte.
 - Après déverrouillage, la configuration déchiffrée reste en mémoire 5 min,
   jamais sur le disque. Elle est effacée à la fin du délai, au verrouillage
   de l'écran, sur demande (`Lock`) ou si Android arrête l'appli.
@@ -218,8 +220,8 @@ d'Android (24 h d'attente, puis illimité), ou installer par câble avec ADB.
 |---|---|---|
 | 1 | Outils (JDK, SDK), projet vide, CI | L'appli vide s'ouvre sur ton téléphone |
 | 2 | Protocole, validation, import, fichiers partagés | Les tests passent contre le vrai serveur local |
-| 3 | Coffre et empreinte | Rien de lisible sans déverrouillage, reverrouillage testé |
-| 4 | Accueil, import, édition, fenêtre de séquence | L'accès s'ouvre depuis l'appli |
+| 3 | Coffre et empreinte, écran minimal pour les essayer (import, déverrouillage, effacement) | Rien de lisible sans déverrouillage, reverrouillage testé |
+| 4 | Accueil, ajout ou remplacement à l'import, édition, réglages, fenêtre de séquence | L'accès s'ouvre depuis l'appli |
 | 5 | Raccourcis et tuile | L'accès s'ouvre en deux gestes |
 | 6 | Essais réels, documentation | Version 0.1.0 installée |
 

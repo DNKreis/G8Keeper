@@ -1,6 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">G8Keeper</string>
-    <string name="no_instance">No instance yet.</string>
     <string name="version">Version %1$s</string>
+
+    <string name="no_instance">No instance yet.</string>
+    <string name="import_button">Import from the extension</string>
+    <string name="locked">Locked</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_title">Unlock G8Keeper</string>
+    <string name="lock">Lock</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="import_title">File password</string>
+    <string name="import_hint">The password chosen in the extension when exporting.</string>
+    <string name="import_confirm">Import</string>
+    <string name="import_unreadable">This file could not be read.</string>
+    <string name="import_nothing">No valid instance in this file.</string>
+    <string name="import_rejected">Left out: %1$s (%2$s)</string>
+    <string name="import_reminder">Import done. You can now delete the exported file from the phone.</string>
+
+    <string name="no_screen_lock">Set a screen lock on the phone first: it protects the configuration.</string>
+    <string name="unreadable">The configuration can no longer be read, usually because the screen lock was removed. Erase it, then import it again.</string>
+    <string name="erase">Erase everything</string>
+    <string name="erase_confirm">Erase every instance from this phone? This cannot be undone.</string>
 </resources>
