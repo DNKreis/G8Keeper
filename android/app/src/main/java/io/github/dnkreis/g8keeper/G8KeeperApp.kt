@@ -13,16 +13,24 @@ import io.github.dnkreis.g8keeper.knock.PhoneConnector
 import io.github.dnkreis.g8keeper.knock.ProbeBoard
 import io.github.dnkreis.g8keeper.protocol.KnockClient
 import io.github.dnkreis.g8keeper.protocol.probe
+import io.github.dnkreis.g8keeper.shortcut.Shortcuts
+import io.github.dnkreis.g8keeper.vault.KeyGuard
 import io.github.dnkreis.g8keeper.vault.PhoneKeyGuard
 import io.github.dnkreis.g8keeper.vault.Vault
 import io.github.dnkreis.g8keeper.vault.VaultState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 
-class G8KeeperApp : Application() {
+/** Open for the tests: a simulated phone has no Keystore. */
+open class G8KeeperApp : Application() {
     lateinit var vault: Vault
         private set
     lateinit var probes: ProbeBoard
+        private set
+    lateinit var shortcuts: Shortcuts
         private set
 
     override fun onCreate() {
@@ -31,9 +39,20 @@ class G8KeeperApp : Application() {
         // Keeps running while the phone sleeps.
         val clock = SystemClock::elapsedRealtime
         // Never part of a backup, on top of the manifest's rules.
-        vault = Vault(noBackupFilesDir.resolve("vault.json"), PhoneKeyGuard(), scope, clock)
+        vault = Vault(noBackupFilesDir.resolve("vault.json"), newKeyGuard(), scope, clock)
         probes = ProbeBoard(scope, clock) { url, timeoutMs -> probe(url, timeoutMs) }
+        shortcuts = Shortcuts(this)
         scope.launch { vault.state.collect { if (it !is VaultState.Unlocked) probes.clear() } }
+        scope.launch(Dispatchers.Default) {
+            vault.state.mapNotNull {
+                when (it) {
+                    VaultState.Missing -> emptyList()
+                    // The names are unknown: the shortcuts stay as they are.
+                    VaultState.Locked -> null
+                    is VaultState.Unlocked -> it.data.instances
+                }
+            }.distinctUntilChanged().collect(shortcuts::sync)
+        }
 
         val screenOff = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) = vault.lock()
@@ -42,7 +61,9 @@ class G8KeeperApp : Application() {
         registerActivityLifecycleCallbacks(BackgroundWatcher(vault::onBackground))
     }
 
-    fun newKnockFlow(probeTimeoutMs: Int) = KnockFlow(
+    protected open fun newKeyGuard(): KeyGuard = PhoneKeyGuard()
+
+    open fun newKnockFlow(probeTimeoutMs: Int) = KnockFlow(
         connector = PhoneConnector(this),
         clock = SystemClock::elapsedRealtime,
         knock = { connection, instance, onStep ->

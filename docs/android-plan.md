@@ -47,6 +47,9 @@ l'écran principal :
 | Tuile | Lance l'instance par défaut, réglable dans l'appli |
 | Tuile, téléphone verrouillé | Demande d'abord le déverrouillage |
 
+Un second appui pendant une séquence ne la redémarre pas : le serveur
+refuserait une séquence reprise à mi-chemin.
+
 Fermer la fenêtre avant la fin de la séquence l'annule. La fermer pendant
 le choix laisse le serveur appliquer sa durée par défaut (1 h).
 
@@ -71,7 +74,7 @@ Mêmes champs et mêmes règles que l'extension : nom, couleur, URL,
 
 ### 2.5 Réglages
 
-Durée avant reverrouillage (5 min par défaut, « à chaque fois » possible), délai maximal du test d'accès, effacement
+Durée avant reverrouillage (5 min par défaut, « à chaque fois » possible), délai maximal du test d'accès, ajout de la tuile, effacement
 complet, version.
 
 ### 2.6 Messages d'erreur
@@ -139,8 +142,10 @@ Points à traiter, au-delà de la copie de `extension/lib/knock.ts` :
   reste donc visible sur l'écran d'accueil.
 - Une autre appli ne doit pas pouvoir lancer une séquence pendant les 5 min
   sans empreinte : la fenêtre de séquence n'est pas ouverte aux autres
-  applis, seulement aux raccourcis et à la tuile. À prouver par un test à
-  l'étape 5 ; à défaut, un appui de confirmation serait ajouté.
+  applis, seulement aux raccourcis et à la tuile. Un test vérifie que seul
+  l'écran principal est ouvert, et que la tuile est réservée au système.
+- Effacer la configuration demande d'abord le déverrouillage. Seule exception :
+  la clé a été détruite par Android, il n'y a alors plus rien à déverrouiller.
 - Aucune statistique, aucun service tiers.
 - Permissions : Internet, état du réseau, biométrie.
 

@@ -18,6 +18,9 @@ private const val PROBE_AFTER_KNOCK_MS = 5_000L
 private const val PROBE_AFTER_CHOICE_MS = 3_000L
 
 sealed interface Phase {
+    /** Still something to wait for or to answer. */
+    val isActive: Boolean get() = this is Starting || this is Running || this is Choosing
+
     data object Starting : Phase
 
     data class Running(val step: Int, val total: Int) : Phase

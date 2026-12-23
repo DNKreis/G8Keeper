@@ -59,8 +59,10 @@ class ScreensTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val vault by lazy { Vault(File(folder.root, "vault.json"), FakeGuard(), MainScope(), { 0L }, Dispatchers.Unconfined) }
+    private val vault by lazy { Vault(File(folder.root, "vault.json"), guard, MainScope(), { 0L }, Dispatchers.Unconfined) }
     private val knocked = mutableListOf<Instance>()
+    private val pinned = mutableListOf<String>()
+    private val guard = FakeGuard()
 
     private fun picture(name: String) {
         val file = File("build/screens/$name.png").apply { parentFile?.mkdirs() }
@@ -73,7 +75,7 @@ class ScreensTest {
         val probes = ProbeBoard(MainScope(), { 0L }) { url, _ ->
             if ("nas" in url) ProbeResult.Up else ProbeResult.Down("timeout")
         }
-        MainScreen(vault, probes, { AuthResult.Granted(it) }, { hasScreenLock }, { knocked += it })
+        MainScreen(vault, probes, { AuthResult.Granted(it) }, { hasScreenLock }, { knocked += it }, { pinned.add(it.name) }, onAddTile = {})
     }
 
     private fun fill(label: String, text: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(text)
@@ -140,8 +142,49 @@ class ScreensTest {
         assertNull(vault.data())
         compose.onNodeWithText("House").assertDoesNotExist()
         picture("5-locked")
+        compose.onNodeWithText("Erase everything").assertDoesNotExist()
         click("Unlock")
         compose.onNodeWithText("House").assertExists()
+    }
+
+    @Test
+    fun picksTheInstanceOfTheTileAndPins() {
+        showApp()
+        addInstance("Home", "")
+        compose.onNodeWithText("Quick settings tile").assertDoesNotExist()
+        addInstance("Office", "")
+        assertEquals("Home", vault.data()?.tileInstance?.name)
+        compose.onAllNodesWithText("More")[1].performClick()
+        picture("8-menu")
+        compose.onNodeWithText("Use for the tile").performClick()
+        compose.waitForIdle()
+        assertEquals("Office", vault.data()?.tileInstance?.name)
+        compose.onNodeWithText("Quick settings tile").assertExists()
+        compose.onAllNodesWithText("More")[1].performClick()
+        compose.onNodeWithText("Use for the tile").assertDoesNotExist()
+        compose.onNodeWithText("Add to home screen").performClick()
+        assertEquals(listOf("Office"), pinned)
+    }
+
+    /** Otherwise the app would be stuck for good. */
+    @Test
+    fun offersToEraseOnceTheKeyIsLost() {
+        showApp()
+        addInstance("Home", "")
+        click("Lock")
+        val key = guard.key
+        guard.key = null
+        click("Unlock")
+        compose.onNodeWithText("Erase everything").assertExists()
+        guard.key = key
+        click("Unlock")
+        click("Lock")
+        compose.onNodeWithText("Erase everything").assertDoesNotExist()
+        guard.key = null
+        click("Unlock")
+        click("Erase everything")
+        compose.onAllNodesWithText("Erase everything")[1].performClick()
+        compose.onNodeWithText("No instance yet.").assertExists()
     }
 
     @Test
@@ -221,5 +264,9 @@ class ScreensTest {
         val own = info.activities.orEmpty().filter { it.name.startsWith("io.github.dnkreis.g8keeper.") }
         assertEquals(2, own.size)
         assertEquals(listOf("MainActivity"), own.filter { it.exported }.map { it.name.substringAfterLast('.') })
+
+        val services = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SERVICES).services.orEmpty()
+        val tile = services.single { it.exported && it.name.startsWith("io.github.dnkreis.g8keeper.") }
+        assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", tile.permission)
     }
 }

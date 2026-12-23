@@ -69,17 +69,21 @@ fun MainScreen(
     authenticator: Authenticator,
     hasScreenLock: () -> Boolean,
     onKnock: (Instance) -> Unit,
+    onPin: (Instance) -> Boolean,
+    onAddTile: (() -> Unit)?,
 ) {
     val state by vault.state.collectAsState()
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     var screen by rememberSaveable { mutableStateOf(HOME) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var unreadable by rememberSaveable { mutableStateOf(false) }
     var importUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { importUri = it }
     val data = (state as? VaultState.Unlocked)?.data
 
     fun show(result: VaultResult, done: String? = null) {
+        unreadable = result == VaultResult.Unreadable
         message = when (result) {
             VaultResult.Done -> done
             VaultResult.Cancelled -> null
@@ -118,12 +122,14 @@ fun MainScreen(
                 when {
                     state == VaultState.Locked -> LockedContent(
                         message = message,
+                        canErase = unreadable,
                         onUnlock = {
                             message = null
                             scope.launch { show(vault.unlock(authenticator)) }
                         },
                         onErase = {
                             message = null
+                            unreadable = false
                             vault.erase()
                         },
                     )
@@ -149,6 +155,7 @@ fun MainScreen(
                         onBack = { screen = HOME },
                         onChange = { changed -> update { changed(it) } },
                         onImport = { picker.launch(arrayOf("*/*")) },
+                        onAddTile = onAddTile,
                         onErase = {
                             screen = HOME
                             vault.erase()
@@ -160,6 +167,7 @@ fun MainScreen(
                         HomeContent(
                             instances = data?.instances.orEmpty(),
                             statuses = statuses,
+                            tileInstance = data?.tileInstance?.takeIf { data.instances.size > 1 },
                             clock = probes.clock,
                             message = message,
                             unlocked = data != null,
@@ -180,6 +188,8 @@ fun MainScreen(
                                 message = null
                                 screen = EDIT + it.id
                             },
+                            onPin = { message = if (onPin(it)) null else resources.getString(R.string.pin_unsupported) },
+                            onUseForTile = { chosen -> update { it.copy(tileInstanceId = chosen.id) } },
                             onDelete = { deleted -> update { it.copy(instances = it.instances - deleted) } },
                             onImport = { ifProtected { picker.launch(arrayOf("*/*")) } },
                             onAdd = { ifProtected { screen = NEW } },
@@ -210,7 +220,7 @@ fun MainScreen(
 }
 
 @Composable
-private fun LockedContent(message: String?, onUnlock: () -> Unit, onErase: () -> Unit) {
+private fun LockedContent(message: String?, canErase: Boolean, onUnlock: () -> Unit, onErase: () -> Unit) {
     var confirmErase by remember { mutableStateOf(false) }
     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
     Column(
@@ -221,7 +231,8 @@ private fun LockedContent(message: String?, onUnlock: () -> Unit, onErase: () ->
         Text(stringResource(R.string.locked), style = MaterialTheme.typography.titleLarge)
         Button(onClick = onUnlock) { Text(stringResource(R.string.unlock)) }
         message?.let { Text(it, textAlign = TextAlign.Center) }
-        TextButton(onClick = { confirmErase = true }) { Text(stringResource(R.string.erase)) }
+        // Only once Android has destroyed the key: nothing is left to unlock.
+        if (canErase) TextButton(onClick = { confirmErase = true }) { Text(stringResource(R.string.erase)) }
     }
     if (confirmErase) {
         ConfirmDialog(stringResource(R.string.erase_confirm), stringResource(R.string.erase), onErase) { confirmErase = false }
@@ -232,6 +243,8 @@ private fun LockedContent(message: String?, onUnlock: () -> Unit, onErase: () ->
 fun HomeContent(
     instances: List<Instance>,
     statuses: Map<String, ProbeStatus>,
+    /** `null` when there is no choice to make. */
+    tileInstance: Instance?,
     clock: () -> Long,
     message: String?,
     unlocked: Boolean,
@@ -240,6 +253,8 @@ fun HomeContent(
     onLock: () -> Unit,
     onKnock: (Instance) -> Unit,
     onEdit: (Instance) -> Unit,
+    onPin: (Instance) -> Unit,
+    onUseForTile: (Instance) -> Unit,
     onDelete: (Instance) -> Unit,
     onImport: () -> Unit,
     onAdd: () -> Unit,
@@ -259,7 +274,10 @@ fun HomeContent(
             status = statuses[instance.id],
             clock = clock,
             onKnock = { onKnock(instance) },
+            isTile = instance.id == tileInstance?.id,
             onEdit = { onEdit(instance) },
+            onPin = { onPin(instance) },
+            onUseForTile = if (tileInstance == null || instance.id == tileInstance.id) null else ({ onUseForTile(instance) }),
             onDelete = { onDelete(instance) },
         )
     }
@@ -281,7 +299,10 @@ private fun InstanceCard(
     status: ProbeStatus?,
     clock: () -> Long,
     onKnock: () -> Unit,
+    isTile: Boolean,
     onEdit: () -> Unit,
+    onPin: () -> Unit,
+    onUseForTile: (() -> Unit)?,
     onDelete: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -296,25 +317,30 @@ private fun InstanceCard(
                 } else {
                     ProbeLine(status, clock)
                 }
+                if (isTile) {
+                    Text(
+                        stringResource(R.string.tile_instance),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = onKnock) { Text(stringResource(R.string.knock)) }
                     Box {
                         TextButton(onClick = { menu = true }) { Text(stringResource(R.string.more)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.edit)) },
+                            @Composable
+                            fun item(label: Int, action: () -> Unit) = DropdownMenuItem(
+                                text = { Text(stringResource(label)) },
                                 onClick = {
                                     menu = false
-                                    onEdit()
+                                    action()
                                 },
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.delete)) },
-                                onClick = {
-                                    menu = false
-                                    confirmDelete = true
-                                },
-                            )
+                            item(R.string.edit, onEdit)
+                            item(R.string.pin, onPin)
+                            onUseForTile?.let { item(R.string.use_for_tile, it) }
+                            item(R.string.delete) { confirmDelete = true }
                         }
                     }
                 }

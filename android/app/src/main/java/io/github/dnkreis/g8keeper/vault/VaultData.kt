@@ -22,7 +22,12 @@ data class VaultData(
     val probeTimeoutMs: Int = DEFAULT_PROBE_TIMEOUT_MS,
     /** Time the app stays unlocked; 0 = until it leaves the screen. */
     val relockMinutes: Int = DEFAULT_RELOCK_MINUTES,
-)
+    /** Instance chosen for the quick settings tile. */
+    val tileInstanceId: String? = null,
+) {
+    /** The chosen one, otherwise the first. */
+    val tileInstance: Instance? get() = instances.find { it.id == tileInstanceId } ?: instances.firstOrNull()
+}
 
 internal fun VaultData.encode(): ByteArray = buildJsonObject {
     putJsonArray("instances") {
@@ -40,6 +45,7 @@ internal fun VaultData.encode(): ByteArray = buildJsonObject {
     }
     put("probeTimeoutMs", probeTimeoutMs)
     put("relockMinutes", relockMinutes)
+    tileInstanceId?.let { put("tileInstanceId", it) }
 }.toString().encodeToByteArray()
 
 /** The content was authenticated by its decryption: an unexpected shape is a bug, not an input. */
@@ -60,6 +66,8 @@ internal fun decodeVaultData(bytes: ByteArray): VaultData {
         },
         probeTimeoutMs = json.getValue("probeTimeoutMs").jsonPrimitive.int,
         relockMinutes = json.getValue("relockMinutes").jsonPrimitive.int,
+        // Missing from the files written before the tile existed.
+        tileInstanceId = json["tileInstanceId"]?.jsonPrimitive?.content,
     )
 }
 

@@ -37,7 +37,7 @@ class WindowsTest {
         val intent = KnockActivity.intent(ApplicationProvider.getApplicationContext<Context>(), "unknown")
         ActivityScenario.launch<KnockActivity>(intent).use { scenario ->
             scenario.onActivity { assertNotEquals(0, secure(it.window.attributes.flags)) }
-            compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("could not be read", substring = true).assertExists() }.isSuccess }
+            compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("No instance yet.").assertExists() }.isSuccess }
             compose.onNodeWithText("Close").performClick()
             compose.waitForIdle()
             scenario.onActivity { assertTrue(it.isFinishing) }

@@ -38,6 +38,11 @@
     <string name="duration_default">No choice: the server applies its default duration.</string>
     <string name="retry">Try again</string>
     <string name="vpn_warning">A VPN is active: its exit address will be allowed, not the phone\'s own.</string>
+    <string name="pin">Add to home screen</string>
+    <string name="pin_unsupported">This home screen does not accept shortcuts.</string>
+    <string name="use_for_tile">Use for the tile</string>
+    <string name="tile_instance">Quick settings tile</string>
+    <string name="add_tile">Add the quick settings tile</string>
     <string name="instance_gone">This instance no longer exists.</string>
 
     <string name="import_title">File password</string>

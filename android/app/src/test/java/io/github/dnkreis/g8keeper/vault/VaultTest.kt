@@ -234,4 +234,14 @@ class VaultTest {
         assertEquals(VaultData(data.instances, 1000, 10), vault.data())
         assertEquals(2, prompts)
     }
+
+    /** Written by a version from before the tile. */
+    @Test
+    fun readsAnOlderContent() {
+        val old = data.encode().decodeToString()
+        assertFalse(old.contains("tileInstanceId"))
+        assertEquals(data, decodeVaultData(old.encodeToByteArray()))
+        val chosen = data.copy(tileInstanceId = "i1")
+        assertEquals(chosen, decodeVaultData(chosen.encode()))
+    }
 }

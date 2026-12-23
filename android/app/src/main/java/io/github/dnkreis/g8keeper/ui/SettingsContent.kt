@@ -33,6 +33,7 @@ fun SettingsContent(
     onBack: () -> Unit,
     onChange: ((VaultData) -> VaultData) -> Unit,
     onImport: () -> Unit,
+    onAddTile: (() -> Unit)?,
     onErase: () -> Unit,
 ) {
     var confirmErase by remember { mutableStateOf(false) }
@@ -58,6 +59,9 @@ fun SettingsContent(
         ) { onChange { it.copy(probeTimeoutMs = timeout) } }
     }
 
+    if (onAddTile != null) {
+        OutlinedButton(onClick = onAddTile, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_tile)) }
+    }
     OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_button)) }
     TextButton(onClick = { confirmErase = true }) {
         Text(stringResource(R.string.erase), color = MaterialTheme.colorScheme.error)
