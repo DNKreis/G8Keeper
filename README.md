@@ -108,6 +108,13 @@ server and the extension. Ready-made builds (Firefox `.xpi` signed by
 Mozilla, Chrome archive) are attached to the
 [latest release](https://github.com/DNKreis/G8Keeper/releases/latest).
 
+## Android app
+
+The [`android/`](android/README.md) folder holds an Android app that plays
+the same sequence from a home screen shortcut or a quick settings tile,
+protected by the phone's fingerprint. It imports the extension's encrypted
+export. No APK is published: build it yourself.
+
 ## Configuration
 
 Every environment variable is documented in `.env.example`, to copy as

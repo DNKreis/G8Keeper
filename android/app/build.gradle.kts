@@ -19,12 +19,17 @@ android {
         // URL) needs a permission, which cannot be asked only when useful since
         // a host name may point to a local address.
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         versionName = "0.1.0"
     }
 
     buildTypes {
         release {
+            // Drops the unused code and resources. The names are kept: nothing to
+            // hide in an open source app, and crash reports stay readable.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Private use, no store: signed with the key Android tools create on
             // the build machine (~/.android/debug.keystore). Updates only install
             // over an APK signed with the same key, so that file must be kept.
