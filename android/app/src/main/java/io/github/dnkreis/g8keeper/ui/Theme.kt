@@ -35,6 +35,7 @@ private val colors = darkColorScheme(
 )
 
 val UpColor = Color(0xFF4ADE80)
+val WarningColor = Color(0xFFFBBF24)
 
 @Composable
 fun G8Theme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = colors, content = content)

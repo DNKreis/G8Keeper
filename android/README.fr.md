@@ -27,6 +27,14 @@ Kotlin et Jetpack Compose. L'interface est en anglais.
 - **Test d'accès** : à l'ouverture de l'appli, 5 s après une séquence
   réussie, 3 s après le choix d'une durée, ou à la demande. Toute réponse
   signifie « joignable ». Il n'y a pas de test périodique.
+- **Fin d'accès** : chaque instance affiche le temps restant, en orange
+  les 10 dernières minutes. C'est une estimation, comme dans l'extension :
+  sans choix, la durée la plus courte est supposée. Seuls l'identifiant de
+  l'instance et l'heure de fin sont stockés en clair.
+- **Rappel** : une notification 10 minutes avant la fin, avec un bouton
+  **Knock**. Android demande l'autorisation après la première séquence
+  réussie ; elle se change dans les réglages du téléphone. Appli
+  verrouillée, le rappel ne nomme pas l'instance.
 
 ## Sécurité
 
@@ -143,6 +151,7 @@ app/src/main/java/io/github/dnkreis/g8keeper/
   vault/             stockage chiffré, déverrouillage, reverrouillage
   transfer/          import de l'export de l'extension
   validation/        règles de saisie (les mêmes que SEQUENCE_PATHS)
+  reminder/          notification avant la fin d'un accès
   shortcut/, tile/   raccourcis d'accueil, tuile des réglages rapides
   ui/                écrans
 ```

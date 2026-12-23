@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.dnkreis.g8keeper.R
+import io.github.dnkreis.g8keeper.knock.ENDING_SOON_MS
 import io.github.dnkreis.g8keeper.knock.ProbeStatus
 import io.github.dnkreis.g8keeper.protocol.ProbeResult
 import kotlinx.coroutines.delay
@@ -38,6 +39,31 @@ fun ProbeLine(status: ProbeStatus?, clock: () -> Long) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Dot(color)
         Text(text, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** When the access granted by the last sequence ends (`end`: same clock as `clock`). */
+@Composable
+fun AccessLine(end: Long, clock: () -> Long) {
+    val left = end - ticking(clock)
+    val (color, text) = when {
+        left <= 0 -> MaterialTheme.colorScheme.onSurfaceVariant to stringResource(R.string.access_ended, ago(end, clock))
+        left <= ENDING_SOON_MS -> WarningColor to stringResource(R.string.access_ends, remaining(left))
+        else -> MaterialTheme.colorScheme.onSurface to stringResource(R.string.access_ends, remaining(left))
+    }
+    Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+}
+
+/** Time left, rounded up: `5 h 12 min`, `8 min`. */
+@Composable
+private fun remaining(ms: Long): String {
+    val total = ((ms + 59_999) / 60_000).toInt()
+    val hours = total / 60
+    val minutes = total % 60
+    return when {
+        hours == 0 -> stringResource(R.string.left_minutes, minutes)
+        minutes == 0 -> stringResource(R.string.left_hours, hours)
+        else -> stringResource(R.string.left_hours_minutes, hours, minutes)
     }
 }
 

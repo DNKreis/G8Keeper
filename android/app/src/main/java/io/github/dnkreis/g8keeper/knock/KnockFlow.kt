@@ -51,6 +51,8 @@ class KnockFlow(
     private val connector: Connector,
     val clock: () -> Long,
     private val knock: suspend (Connection, Instance, onStep: (Int, Int) -> Unit) -> KnockResult,
+    /** Access granted for this long (ms), as far as the phone can tell. */
+    private val onAccess: (Instance, Long) -> Unit = { _, _ -> },
     private val probe: suspend (Instance) -> ProbeStatus?,
 ) {
     private val mutableState = MutableStateFlow(KnockUi())
@@ -93,6 +95,9 @@ class KnockFlow(
         } else {
             val timeoutMs = choice.decision.timeoutSeconds * 1000L
             phase(Phase.Choosing(choice.decision.durations, clock() + timeoutMs))
+            // Recorded now: the window may be closed before a choice. The server's default
+            // duration is not in its page: the shortest one is a safe guess (1 h today).
+            choice.decision.durations.mapNotNull(::parseDuration).minOrNull()?.let { onAccess(instance, timeoutMs + it) }
             async {
                 delay(timeoutMs)
                 // A choice being sent decides by itself.
@@ -111,6 +116,7 @@ class KnockFlow(
         phase(current.copy(sending = true, error = null))
         val next = try {
             if (choice.choose(duration)) {
+                parseDuration(duration)?.let { onAccess(instance, it) }
                 Phase.Finished(duration)
             } else {
                 Phase.Finished(null, "Choice refused: time is up, or the phone's address changed.")

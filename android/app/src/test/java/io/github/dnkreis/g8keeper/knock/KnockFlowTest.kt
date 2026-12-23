@@ -26,6 +26,8 @@ import org.junit.Test
 import java.io.IOException
 import javax.net.SocketFactory
 
+private const val HOUR = 3_600_000L
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class KnockFlowTest {
     private class FakeConnection(override val isVpn: Boolean = false) : Connection {
@@ -51,10 +53,13 @@ class KnockFlowTest {
     private val connection = FakeConnection()
     private val probedAt = mutableListOf<Long>()
 
+    /** When each access was reported, and the end it announced. */
+    private val accesses = mutableListOf<Pair<Long, Long>>()
+
     private fun TestScope.flow(
         connector: Connector = Connector { connection },
         knock: suspend (Connection, Instance, (Int, Int) -> Unit) -> KnockResult,
-    ) = KnockFlow(connector, { currentTime }, knock) {
+    ) = KnockFlow(connector, { currentTime }, knock, { _, ms -> accesses += currentTime to currentTime + ms }) {
         probedAt += currentTime
         ProbeStatus(ProbeResult.Up, currentTime)
     }
@@ -87,6 +92,7 @@ class KnockFlowTest {
         assertEquals(listOf("6h"), choice.sent)
         assertEquals(Phase.Finished("6h"), flow.state.value.phase)
         assertEquals(listOf(5_000L, 13_200L), probedAt)
+        assertEquals(listOf(0L to 30_000L + HOUR, 10_200L to 10_200L + 6 * HOUR), accesses)
         assertEquals(ProbeStatus(ProbeResult.Up, 13_200), flow.state.value.probe)
     }
 
@@ -136,6 +142,7 @@ class KnockFlowTest {
         val phase = flow.state.value.phase as Phase.Finished
         assertNull(phase.duration)
         assertTrue(phase.note.orEmpty().startsWith("Choice refused"))
+        assertEquals(listOf(0L to 30_000L + HOUR), accesses)
     }
 
     @Test
@@ -175,6 +182,7 @@ class KnockFlowTest {
         flow.run(home)
         assertTrue(flow.state.value.vpn)
         assertEquals(Phase.Failed("Refused"), flow.state.value.phase)
+        assertEquals(emptyList<Pair<Long, Long>>(), accesses)
     }
 
     @Test

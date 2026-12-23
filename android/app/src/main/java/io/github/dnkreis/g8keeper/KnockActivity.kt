@@ -1,11 +1,15 @@
 package io.github.dnkreis.g8keeper
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,6 +44,9 @@ class KnockActivity : ComponentActivity() {
         viewModelFactory { initializer { KnockViewModel(application as G8KeeperApp) } }
     }
 
+    /** Android remembers the answer, and stops asking after two refusals. */
+    private val askToNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -52,8 +59,18 @@ class KnockActivity : ComponentActivity() {
             LaunchedEffect(request) { request?.let { if (!model.serve(it, authenticator)) finish() } }
             val instance by model.instance.collectAsState()
             val ui by model.ui.collectAsState()
+            // Only once there is an end to be reminded of, and never over the choice of the duration.
+            val finished = ui.phase is Phase.Finished
+            LaunchedEffect(finished) { if (finished) askToNotifyOnce() }
             G8Theme { KnockContent(instance, ui, model.clock, model::choose, model::retry, ::finish) }
         }
+    }
+
+    private fun askToNotifyOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || model.askedToNotify) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        model.askedToNotify = true
+        askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     /** A shortcut or the tile was used while the window was already open. */
@@ -86,6 +103,9 @@ class KnockViewModel(private val app: G8KeeperApp) : ViewModel() {
 
     /** Kept for a retry once the vault has locked itself again. */
     private var timeoutMs = DEFAULT_PROBE_TIMEOUT_MS
+
+    /** Not again after a rotation. */
+    var askedToNotify = false
 
     val request = MutableStateFlow<KnockRequest?>(null)
     private var served: KnockRequest? = null

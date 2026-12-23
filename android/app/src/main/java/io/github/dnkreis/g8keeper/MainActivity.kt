@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
             MainScreen(
                 vault = app.vault,
                 probes = app.probes,
+                access = app.access,
                 authenticator = authenticator,
                 hasScreenLock = { canAuthenticate(this) },
                 onKnock = { startActivity(KnockActivity.intent(this, it.id)) },
