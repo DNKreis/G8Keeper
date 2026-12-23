@@ -124,8 +124,8 @@ Firefox signé par Mozilla, archive Chrome) sont jointes à la
 Le dossier [`android/`](android/README.fr.md) contient une appli Android
 qui joue la même séquence depuis un raccourci de l'écran d'accueil ou une
 tuile des réglages rapides, protégée par l'empreinte du téléphone. Elle
-importe l'export chiffré de l'extension. Aucun APK n'est publié : il faut
-la compiler soi-même.
+importe l'export chiffré de l'extension. L'APK est joint aux
+[releases Android](https://github.com/DNKreis/G8Keeper/releases?q=%22Android+app%22&expanded=true).
 
 ## Configuration
 

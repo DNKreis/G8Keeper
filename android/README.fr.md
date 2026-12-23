@@ -46,13 +46,11 @@ Kotlin et Jetpack Compose. L'interface est en anglais.
 
 ## Installation
 
-Aucun APK n'est publié : il faut le compiler, puis l'installer sur le
-téléphone.
-
-1. Compiler (voir plus bas) et copier
-   `app/build/outputs/apk/release/app-release.apk` sur le téléphone.
-2. L'ouvrir depuis le gestionnaire de fichiers et autoriser celui-ci à
-   installer des applis inconnues.
+1. Sur le téléphone, télécharger `g8keeper-android.apk` depuis les
+   [releases Android](https://github.com/DNKreis/G8Keeper/releases?q=%22Android+app%22&expanded=true).
+2. L'ouvrir et autoriser le navigateur ou le gestionnaire de fichiers à
+   installer des applis inconnues. Play Protect peut afficher un
+   avertissement pour une appli qu'il ne connaît pas.
 3. Dans l'extension : options → export. Copier le fichier sur le
    téléphone, puis **Import from the extension**. Supprimer ensuite le
    fichier.
@@ -60,23 +58,63 @@ téléphone.
    **Add the quick settings tile** pour la tuile (Android 13 ou plus
    récent ; avant, modifier le volet des réglages rapides).
 
-**Mise à jour** : installer le nouvel APK par-dessus l'ancien, la
-configuration est conservée. Il doit être signé avec la même clé : les
-outils Android la créent à la première compilation, dans
-`~/.android/debug.keystore`. Garder une copie de ce fichier. Sans lui, il
-faut désinstaller l'appli et la reconfigurer.
+**Mise à jour** : l'appli ne se met pas à jour seule. Installer l'APK de la
+nouvelle release par-dessus l'ancien, la configuration est conservée.
+
+**Vérifier l'APK** (facultatif) : toutes les releases sont signées avec la
+même clé, dont le certificat a cette empreinte SHA-256.
+
+```
+7d3c29ef4bc92bbb09041794e4f6cdf1c19f5b098623d69123a35696e9b98fc7
+```
+
+```bash
+apksigner verify --print-certs g8keeper-android.apk
+```
+
+L'appli n'est pas enregistrée auprès de Google. Android doit restreindre ces
+installations dans le monde entier en 2027 : il faudra alors passer par son
+mode avancé ou par ADB.
 
 ## Compilation
 
 Il faut un JDK 21 et le SDK Android (plateforme 37.2, build tools 37.0.0),
 dont le chemin est donné par `ANDROID_HOME` ou `local.properties`
-(`sdk.dir=…`). Augmenter `versionCode` dans `app/build.gradle.kts` à
-chaque mise à jour.
+(`sdk.dir=…`).
 
 ```bash
 cd android
 ./gradlew assembleRelease
 ```
+
+L'APK est dans `app/build/outputs/apk/release/`. Il est signé avec la clé
+que les outils Android créent sur la machine (`~/.android/debug.keystore`) :
+il s'installe tel quel, mais pas par-dessus l'appli publiée, dont la clé
+est différente.
+
+### Publier une release (mainteneurs)
+
+L'appli a ses propres versions, indépendantes du serveur et de
+l'extension : ses tags sont `android-vX.Y.Z`.
+
+1. Augmenter `versionCode` et `versionName` dans `app/build.gradle.kts`,
+   fusionner dans `main`, puis compiler depuis `main`.
+2. Signer avec la clé de G8Keeper, `JAVA_HOME` et `ANDROID_HOME` étant
+   définis. Le premier lancement crée la clé dans
+   `~/.android/g8keeper-release.p12` : en garder une copie, ainsi que de
+   son mot de passe. Sans eux, aucune mise à jour n'est possible.
+
+   ```powershell
+   pwsh -File scripts/sign-release.ps1
+   ```
+3. Publier. **Jamais en « latest »** : les liens de téléchargement de
+   l'extension visent la dernière release.
+
+   ```powershell
+   git tag -a android-vX.Y.Z -m "Android app X.Y.Z"
+   git push origin android-vX.Y.Z
+   gh release create android-vX.Y.Z app/build/outputs/g8keeper-android.apk --verify-tag --latest=false --title "Android app X.Y.Z"
+   ```
 
 ## Tests
 
