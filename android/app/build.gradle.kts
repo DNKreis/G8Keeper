@@ -19,8 +19,8 @@ android {
         // URL) needs a permission, which cannot be asked only when useful since
         // a host name may point to a local address.
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.1.0"
+        versionCode = 8
+        versionName = "1.0.0"
     }
 
     buildTypes {
