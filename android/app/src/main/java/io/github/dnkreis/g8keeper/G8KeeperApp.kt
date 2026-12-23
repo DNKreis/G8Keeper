@@ -8,11 +8,13 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.os.SystemClock
+import io.github.dnkreis.g8keeper.knock.AccessBoard
 import io.github.dnkreis.g8keeper.knock.KnockFlow
 import io.github.dnkreis.g8keeper.knock.PhoneConnector
 import io.github.dnkreis.g8keeper.knock.ProbeBoard
 import io.github.dnkreis.g8keeper.protocol.KnockClient
 import io.github.dnkreis.g8keeper.protocol.probe
+import io.github.dnkreis.g8keeper.reminder.Reminders
 import io.github.dnkreis.g8keeper.shortcut.Shortcuts
 import io.github.dnkreis.g8keeper.vault.KeyGuard
 import io.github.dnkreis.g8keeper.vault.PhoneKeyGuard
@@ -30,6 +32,10 @@ open class G8KeeperApp : Application() {
         private set
     lateinit var probes: ProbeBoard
         private set
+    lateinit var access: AccessBoard
+        private set
+    lateinit var reminders: Reminders
+        private set
     lateinit var shortcuts: Shortcuts
         private set
 
@@ -41,8 +47,19 @@ open class G8KeeperApp : Application() {
         // Never part of a backup, on top of the manifest's rules.
         vault = Vault(noBackupFilesDir.resolve("vault.json"), newKeyGuard(), scope, clock)
         probes = ProbeBoard(scope, clock) { url, timeoutMs -> probe(url, timeoutMs) }
+        reminders = Reminders(this, System::currentTimeMillis)
+        access = AccessBoard(getSharedPreferences("access", MODE_PRIVATE), System::currentTimeMillis, reminders::set)
         shortcuts = Shortcuts(this)
         scope.launch { vault.state.collect { if (it !is VaultState.Unlocked) probes.clear() } }
+        scope.launch {
+            vault.state.collect {
+                when (it) {
+                    VaultState.Missing -> access.keepOnly(emptySet())
+                    VaultState.Locked -> Unit
+                    is VaultState.Unlocked -> access.keepOnly(it.data.instances.map(Instance::id).toSet())
+                }
+            }
+        }
         scope.launch(Dispatchers.Default) {
             vault.state.mapNotNull {
                 when (it) {
@@ -69,6 +86,7 @@ open class G8KeeperApp : Application() {
         knock = { connection, instance, onStep ->
             KnockClient(connection.dns, connection.socketFactory).knock(instance, onStep)
         },
+        onAccess = { instance, durationMs -> access.granted(instance.id, durationMs) },
         probe = { probes.check(it, probeTimeoutMs) },
     )
 }

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import io.github.dnkreis.g8keeper.BuildConfig
 import io.github.dnkreis.g8keeper.Instance
 import io.github.dnkreis.g8keeper.R
+import io.github.dnkreis.g8keeper.knock.AccessBoard
 import io.github.dnkreis.g8keeper.knock.ProbeBoard
 import io.github.dnkreis.g8keeper.knock.ProbeStatus
 import io.github.dnkreis.g8keeper.transfer.mergeInstances
@@ -66,6 +67,7 @@ private const val EDIT = "edit:"
 fun MainScreen(
     vault: Vault,
     probes: ProbeBoard,
+    access: AccessBoard,
     authenticator: Authenticator,
     hasScreenLock: () -> Boolean,
     onKnock: (Instance) -> Unit,
@@ -164,11 +166,14 @@ fun MainScreen(
 
                     else -> {
                         val statuses by probes.statuses.collectAsState()
+                        val accessEnds by access.ends.collectAsState()
                         HomeContent(
                             instances = data?.instances.orEmpty(),
                             statuses = statuses,
                             tileInstance = data?.tileInstance?.takeIf { data.instances.size > 1 },
                             clock = probes.clock,
+                            accessEnds = accessEnds,
+                            accessClock = access.clock,
                             message = message,
                             unlocked = data != null,
                             onProbe = { data?.let(probes::refresh) },
@@ -246,6 +251,9 @@ fun HomeContent(
     /** `null` when there is no choice to make. */
     tileInstance: Instance?,
     clock: () -> Long,
+    accessEnds: Map<String, Long>,
+    /** Time of day, unlike `clock`. */
+    accessClock: () -> Long,
     message: String?,
     unlocked: Boolean,
     onProbe: () -> Unit,
@@ -273,6 +281,8 @@ fun HomeContent(
             instance = instance,
             status = statuses[instance.id],
             clock = clock,
+            accessEnd = accessEnds[instance.id],
+            accessClock = accessClock,
             onKnock = { onKnock(instance) },
             isTile = instance.id == tileInstance?.id,
             onEdit = { onEdit(instance) },
@@ -298,6 +308,8 @@ private fun InstanceCard(
     instance: Instance,
     status: ProbeStatus?,
     clock: () -> Long,
+    accessEnd: Long?,
+    accessClock: () -> Long,
     onKnock: () -> Unit,
     isTile: Boolean,
     onEdit: () -> Unit,
@@ -317,6 +329,7 @@ private fun InstanceCard(
                 } else {
                     ProbeLine(status, clock)
                 }
+                accessEnd?.let { AccessLine(it, accessClock) }
                 if (isTile) {
                     Text(
                         stringResource(R.string.tile_instance),

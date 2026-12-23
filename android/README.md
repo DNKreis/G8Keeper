@@ -25,6 +25,14 @@ and offers the trust duration choice. It is the phone counterpart of the
 - **Probe**: when the app opens, 5 s after a successful knock, 3 s after a
   duration choice, or on demand. Any response at all means "reachable".
   There is no periodic probe.
+- **End of access**: each instance shows the time left, in amber for the
+  last 10 minutes. It is an estimate, as in the extension: without a
+  choice, the shortest duration is assumed. Only the instance's id and the
+  end time are stored in clear.
+- **Reminder**: a notification 10 minutes before the end, with a **Knock**
+  button. Android asks for the permission after the first successful
+  sequence; it can be changed in the phone's settings. While the app is
+  locked, the reminder does not name the instance.
 
 ## Security
 
@@ -135,6 +143,7 @@ app/src/main/java/io/github/dnkreis/g8keeper/
   vault/             encrypted storage, unlocking, automatic lock
   transfer/          import of the extension's export
   validation/        input rules (same as SEQUENCE_PATHS)
+  reminder/          notification before the end of an access
   shortcut/, tile/   home screen shortcuts, quick settings tile
   ui/                screens
 ```

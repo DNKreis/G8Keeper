@@ -1,6 +1,7 @@
 package io.github.dnkreis.g8keeper.ui
 
 import android.app.Application
+import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import io.github.dnkreis.g8keeper.Instance
 import io.github.dnkreis.g8keeper.instance
+import io.github.dnkreis.g8keeper.knock.AccessBoard
 import io.github.dnkreis.g8keeper.knock.KnockUi
 import io.github.dnkreis.g8keeper.knock.Phase
 import io.github.dnkreis.g8keeper.knock.ProbeBoard
@@ -63,6 +65,10 @@ class ScreensTest {
     private val knocked = mutableListOf<Instance>()
     private val pinned = mutableListOf<String>()
     private val guard = FakeGuard()
+    private var now = 0L
+    private val access by lazy {
+        AccessBoard(ApplicationProvider.getApplicationContext<Context>().getSharedPreferences("access", Context.MODE_PRIVATE), { now })
+    }
 
     private fun picture(name: String) {
         val file = File("build/screens/$name.png").apply { parentFile?.mkdirs() }
@@ -75,7 +81,7 @@ class ScreensTest {
         val probes = ProbeBoard(MainScope(), { 0L }) { url, _ ->
             if ("nas" in url) ProbeResult.Up else ProbeResult.Down("timeout")
         }
-        MainScreen(vault, probes, { AuthResult.Granted(it) }, { hasScreenLock }, { knocked += it }, { pinned.add(it.name) }, onAddTile = {})
+        MainScreen(vault, probes, access, { AuthResult.Granted(it) }, { hasScreenLock }, { knocked += it }, { pinned.add(it.name) }, onAddTile = {})
     }
 
     private fun fill(label: String, text: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(text)
@@ -145,6 +151,26 @@ class ScreensTest {
         compose.onNodeWithText("Erase everything").assertDoesNotExist()
         click("Unlock")
         compose.onNodeWithText("House").assertExists()
+    }
+
+    @Test
+    fun countsDownToTheEndOfTheAccess() {
+        showApp()
+        addInstance("Home", "https://nas.example.com")
+        addInstance("Office", "")
+        compose.onNodeWithText("Access en", substring = true).assertDoesNotExist()
+        val (home, office) = vault.data()!!.instances.map { it.id }
+        compose.runOnIdle {
+            access.granted(home, 6 * 3_600_000L)
+            access.granted(office, 9 * 60_000L)
+        }
+        compose.onNodeWithText("Access ends in 6 h").assertExists()
+        compose.onNodeWithText("Access ends in 9 min").assertExists()
+        picture("10-access")
+        now = 48 * 60_000L + 1
+        compose.mainClock.advanceTimeBy(1_100)
+        compose.onNodeWithText("Access ends in 5 h 12 min").assertExists()
+        compose.onNodeWithText("Access ended · 39 min ago").assertExists()
     }
 
     @Test
