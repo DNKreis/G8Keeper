@@ -24,6 +24,17 @@ One source tree ([WXT](https://wxt.dev) + TypeScript), two builds.
   `<script type="application/json" id="g8keeper-decision">` block, see
   `src/views/successPage.ts`). With no choice before the countdown ends,
   the server applies its default duration.
+- **End of access**: the popup shows the time left, and a notification
+  warns 10 minutes before the end. It is an estimate: the server does not
+  send the real end, and without a choice the shortest duration is
+  assumed. To outlive the automatic lock, the end time is stored in clear
+  with the instance's random id, nothing else; while locked, the reminder
+  does not name the instance.
+- **Notifications**: the result of a sequence, when the popup is closed.
+- **Keyboard shortcuts**: `Alt+Shift+K` opens the popup. Three more knock
+  on the first, second and third instance; they have no key until you set
+  one in `chrome://extensions/shortcuts`, or in Firefox `about:addons` →
+  ⚙ → **Manage Extension Shortcuts**. The vault must be unlocked.
 - **Probe**: a request to the probe URL. Any response at all means
   "reachable"; a refused or too slow connection means "unreachable". The
   probe runs when the popup opens, 5 s after a successful knock and after
@@ -33,7 +44,7 @@ One source tree ([WXT](https://wxt.dev) + TypeScript), two builds.
   with 600,000 iterations, AES-256-GCM). Once the vault is unlocked, the
   key stays in session memory (`storage.session`): it is cleared on lock
   (automatic after 1 h of inactivity by default) and when the browser
-  closes. A forgotten password cannot be recovered: everything has to be
+  closes. Locking also stops a sequence in progress. A forgotten password cannot be recovered: everything has to be
   reset.
 - **Export / import** (options page): instances and settings in a JSON
   file encrypted (PBKDF2 + AES-GCM) with a password chosen at export
@@ -58,9 +69,9 @@ build anything.
 2. Drag it into a Firefox window (or `about:addons` → ⚙ → **Install
    Add-on From File**).
 
-**Update**: Firefox does not update this extension by itself. Install the
-`.xpi` of the new release: it replaces the old one and keeps the
-configuration.
+**Update**: automatic after version 0.3.0. Up to 0.3.0, install the
+`.xpi` of the new release once by hand: it replaces the old one and keeps
+the configuration.
 
 ### Brave, Chrome, Edge (unpacked)
 
@@ -83,7 +94,8 @@ segments are never sent: they stay encrypted in the browser.
 
 The extension id (`gecko.id` in `wxt.config.ts`) belongs to the
 addons.mozilla.org account that signed it first: change it to an id of
-your own (e.g. `g8keeper@your-domain`) before signing.
+your own (e.g. `g8keeper@your-domain`) before signing, and remove
+`update_url`, which points to this repository's releases.
 
 1. Create an account on [addons.mozilla.org](https://addons.mozilla.org),
    then [API keys](https://addons.mozilla.org/developers/addon/api/key/).
@@ -112,7 +124,9 @@ The extension is versioned apart from the server: its tags are
 `extension-vX.Y.Z` (the `vX.Y.Z` tags publish the server image).
 
 1. Bump `version` in `package.json`, merge it into `main`.
-2. `npm run sign:firefox` and `npm run zip`.
+2. `npm run sign:firefox` and `npm run zip`. The first one also writes
+   `firefox-updates.json`, which installed Firefox extensions read from the
+   latest release to update themselves: never leave it out.
 3. Tag and publish, with the fixed file names the links above rely on:
 
    ```powershell
@@ -120,7 +134,7 @@ The extension is versioned apart from the server: its tags are
    git push origin extension-vX.Y.Z
    Copy-Item .output/signed/*-X.Y.Z.xpi g8keeper-firefox.xpi
    Copy-Item .output/g8keeper-extension-X.Y.Z-chrome.zip g8keeper-chrome.zip
-   gh release create extension-vX.Y.Z g8keeper-firefox.xpi g8keeper-chrome.zip --verify-tag --latest --title "Extension X.Y.Z"
+   gh release create extension-vX.Y.Z g8keeper-firefox.xpi g8keeper-chrome.zip .output/signed/firefox-updates.json --verify-tag --latest --title "Extension X.Y.Z"
    ```
 
 ## Development
@@ -180,13 +194,15 @@ npm test       # Vitest: vault, knock, probe, validation, state, export
 
 ```
 entrypoints/
-  background.ts   knock, duration choice, probes, alarms, badge
+  background.ts   knock, duration choice, probes, alarms, badge, notifications, shortcuts
   popup/          instances, Knock button, status, duration choice
   options/        instances, settings, password
 lib/
   knock.ts        G8Keeper protocol, client side (+ probe)
   vault.ts        encrypted vault
   state.ts        settings, display state, messages
+  access.ts       end of the granted access
+  permissions.ts  gives back unused host permissions
   validation.ts   input rules (same as SEQUENCE_PATHS)
   transfer.ts     encrypted export / import
   colors.ts       palette and hex input

@@ -36,6 +36,7 @@ run(
     `--upload-source-code .output/${sources}`,
   ].join(" "),
 );
+run("node scripts/firefox-updates.mjs");
 
 console.log(`\nExtension ${version} signed: .output/signed/ (drag the .xpi into Firefox).`);
 console.log("Next signature: first bump \"version\" in package.json (AMO refuses to sign the same one twice).");

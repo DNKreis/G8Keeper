@@ -30,6 +30,8 @@ export interface KnockOptions {
   sleep?: (ms: number) => Promise<void>;
   onStep?: (step: number, total: number) => void | Promise<void>;
   requestTimeoutMs?: number;
+  /** Aborted: no further segment is requested. */
+  signal?: AbortSignal;
 }
 
 const sleepFor = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -79,6 +81,7 @@ export async function runKnock(instance: Instance, options: KnockOptions = {}): 
   let last: Response | undefined;
   for (const [index, path] of instance.paths.entries()) {
     if (index > 0 && instance.delayMs > 0) await sleep(instance.delayMs);
+    if (options.signal?.aborted) return { ok: false, message: "Sequence cancelled." };
     await options.onStep?.(index + 1, total);
     try {
       last = await fetchWithTimeout(fetchFn, instance.baseUrl + path, init, timeoutMs);
