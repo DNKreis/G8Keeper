@@ -55,6 +55,17 @@ and offers the trust duration choice. It is the phone counterpart of the
 **Update**: the app does not update by itself. Install the APK of the new
 release over the old one, the configuration is kept.
 
+**Checking the APK** (optional): every release is signed with the same key,
+whose certificate has this SHA-256 digest.
+
+```
+7d3c29ef4bc92bbb09041794e4f6cdf1c19f5b098623d69123a35696e9b98fc7
+```
+
+```bash
+apksigner verify --print-certs g8keeper-android.apk
+```
+
 The app is not registered with Google. Android is due to restrict such
 installs worldwide in 2027: its advanced mode or ADB will then be needed.
 

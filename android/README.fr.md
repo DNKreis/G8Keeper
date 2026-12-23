@@ -61,6 +61,17 @@ Kotlin et Jetpack Compose. L'interface est en anglais.
 **Mise à jour** : l'appli ne se met pas à jour seule. Installer l'APK de la
 nouvelle release par-dessus l'ancien, la configuration est conservée.
 
+**Vérifier l'APK** (facultatif) : toutes les releases sont signées avec la
+même clé, dont le certificat a cette empreinte SHA-256.
+
+```
+7d3c29ef4bc92bbb09041794e4f6cdf1c19f5b098623d69123a35696e9b98fc7
+```
+
+```bash
+apksigner verify --print-certs g8keeper-android.apk
+```
+
 L'appli n'est pas enregistrée auprès de Google. Android doit restreindre ces
 installations dans le monde entier en 2027 : il faudra alors passer par son
 mode avancé ou par ADB.
