@@ -78,9 +78,9 @@ mode avancé ou par ADB.
 
 ## Compilation
 
-Il faut un JDK 21 et le SDK Android (plateforme 37.2, build tools 37.0.0),
-dont le chemin est donné par `ANDROID_HOME` ou `local.properties`
-(`sdk.dir=…`).
+Il faut un JDK 25 (comme dans la CI) et le SDK Android (plateforme
+37.2, build tools 37.0.0), dont le chemin est donné par `ANDROID_HOME` ou
+`local.properties` (`sdk.dir=…`).
 
 ```bash
 cd android
