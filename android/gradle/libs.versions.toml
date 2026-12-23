@@ -1,13 +1,14 @@
 [versions]
 agp = "9.5.3"
-# Same version as the Kotlin bundled with the Android Gradle plugin.
+# Compose compiler plugin. It brings the Kotlin Gradle plugin of the same
+# version, which replaces the older one bundled with the Android Gradle plugin.
 kotlin = "2.5.0"
 composeBom = "2026.12.00"
 activityCompose = "1.13.1"
 coroutines = "1.11.0"
 junit = "4.13.2"
 okhttp = "5.5.1"
-# Newer versions need a newer Kotlin than the bundled one.
+# A newer version may need a newer Kotlin (see above).
 serializationJson = "1.13.0"
 robolectric = "4.18.1"
 

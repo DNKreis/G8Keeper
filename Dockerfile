@@ -1,8 +1,8 @@
 # Node 26 runs the TypeScript sources directly (type stripping): no build
 # step, no dist folder.
 #
-# Node version pinned to the minor: patches of this minor come on their
-# own; a minor or major upgrade goes through a PR (Renovate).
+# Node version pinned to the patch: every upgrade, patches included, goes
+# through a PR (Renovate).
 ARG NODE_IMAGE=node:26.15.1-slim
 
 # --- Production dependencies, from the lockfile ---

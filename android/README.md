@@ -71,9 +71,9 @@ installs worldwide in 2027: its advanced mode or ADB will then be needed.
 
 ## Build
 
-Requires a JDK 21 and the Android SDK (platform 37.2, build tools 37.0.0),
-whose path goes in `ANDROID_HOME` or in `local.properties`
-(`sdk.dir=…`).
+Requires a JDK 25 (as in the CI) and the Android SDK (platform 37.2,
+build tools 37.0.0), whose path goes in `ANDROID_HOME` or in
+`local.properties` (`sdk.dir=…`).
 
 ```bash
 cd android
