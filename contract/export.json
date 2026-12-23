@@ -1,0 +1,13 @@
+{
+  "format": "g8keeper-export",
+  "version": 1,
+  "exportedAt": "2026-12-22T23:48:23.822Z",
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 1000,
+    "salt": "faKensT5qh3ssJ2rw+RSYw=="
+  },
+  "iv": "+Gxz9x/nj97h2fnK",
+  "data": "QAdcWW6nK2Qr2ZAih73KRgXTWDw5xIhWLkVCQN7WYtM1VEfkLUHK8GbuWAfFR5gccjjV6hE1VS+O3Vzw0cKIqQtGsL//J4uFZKdbKPsYMM4TRkyw+a+qmTapEIhOVTJPQNBck5CBEqdd9Aecr7Xd4fL7QwqwmRNW+3Mt9a/R8ngICh/L0v3uP9HPEOM2sMMpE5BI9KpLYVHeAlLSOz+Cpuv5g/mbCUfd8U09nddHqkJA+PC2hjJbKDOCXy8kqUgn03JNucohUs9zHno0oKC2euuHQz8yQomlyc5OHwol4Rdqgy41n7gu7l+jDF0bYjWYEkO//9Fec2P5var5oFaMRYN3Pd/EXXTKJ01caC4E7skhMiIH6dOSfc6B+YWJqvPjPd3f1KAayu2Yo50HiU+lNXHhUpvk6/ZpOnluM9DqK4+vpgPuKOuvYMQWCFwuN5Hwi5O88UIWMe4smW/PEkXQZP0eje4O9eNlbgMi6gFdDLnbz7fFMab2P/bIKa78pOnwMXGgIgifS17BqZN7Ps0B/ceVJuFbqeU41znkaFyRpFkcwnSvuvjM46bP+WOQBqWkk1zZC79VYUuyGAngaPfvRhnE38WDxHZy8k7bmQTvriSM7+Jrx+cU5wSsIT51oOsuMKetOEvoT9lJtQ=="
+}

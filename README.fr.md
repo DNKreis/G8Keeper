@@ -119,6 +119,14 @@ entre le serveur et l'extension. Des versions prêtes à l'emploi (`.xpi`
 Firefox signé par Mozilla, archive Chrome) sont jointes à la
 [dernière release](https://github.com/DNKreis/G8Keeper/releases/latest).
 
+## Appli Android
+
+Le dossier [`android/`](android/README.fr.md) contient une appli Android
+qui joue la même séquence depuis un raccourci de l'écran d'accueil ou une
+tuile des réglages rapides, protégée par l'empreinte du téléphone. Elle
+importe l'export chiffré de l'extension. Aucun APK n'est publié : il faut
+la compiler soi-même.
+
 ## Configuration
 
 Toutes les variables d'environnement sont documentées dans

@@ -41,4 +41,9 @@ describe("contract between the server and the browser extension", () => {
       timeoutSeconds: 120,
     });
   });
+
+  it("the success page is the one the clients are tested with", async () => {
+    // Deliberate change: `npm test -- -u`, then run the extension's and the Android app's tests.
+    await expect(renderSuccessPage("abc123", "192.0.2.1", "nonce")).toMatchFileSnapshot("../contract/success-page.html");
+  });
 });

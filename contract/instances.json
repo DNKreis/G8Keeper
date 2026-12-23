@@ -1,0 +1,1017 @@
+[
+  {
+    "case": "valid",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "no probe",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": ""
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "5 segments",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333",
+        "/ddd44444",
+        "/eee-55_5"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "explicit port",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com:8443",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "trailing slash",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com/",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "http on a public host",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "http://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 1
+  },
+  {
+    "case": "http on localhost",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "http://localhost:3000",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "base URL: path",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com/x",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "baseUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "base URL: query",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com/?a=1",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "baseUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "base URL: fragment",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com/#a",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "baseUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "base URL: credentials",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://me:pw@gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "baseUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "base URL: other scheme",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "ftp://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "baseUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "base URL: no scheme",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "baseUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "base URL: empty",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "baseUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "empty name",
+    "instance": {
+      "id": "i1",
+      "name": "  ",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "name"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "name already used",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [
+      {
+        "id": "i2",
+        "name": " HOME ",
+        "color": "#2563eb",
+        "baseUrl": "https://gate.example.com",
+        "paths": [
+          "/aaa11111",
+          "/bbb22222",
+          "/ccc33333"
+        ],
+        "delayMs": 500,
+        "probeUrl": "https://nas.example.com"
+      }
+    ],
+    "errors": [
+      "name"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "same id is not a duplicate",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [
+      {
+        "id": "i1",
+        "name": "Home",
+        "color": "#2563eb",
+        "baseUrl": "https://gate.example.com",
+        "paths": [
+          "/aaa11111",
+          "/bbb22222",
+          "/ccc33333"
+        ],
+        "delayMs": 500,
+        "probeUrl": "https://nas.example.com"
+      }
+    ],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "short colour",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#fff",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "color"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "colour without #",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "color"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "empty colour",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "color"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "2 segments",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "6 segments",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/segment-0",
+        "/segment-1",
+        "/segment-2",
+        "/segment-3",
+        "/segment-4",
+        "/segment-5"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: no slash",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: slash alone",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: double slash",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "//aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: query",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111?x",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: space",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa 11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: dot",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa.11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: percent",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa%201111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: accent",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/ségment11",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: 7 characters",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa1111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "segment: 8 characters",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11112",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "same segment twice",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/aaa11111"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "reserved: /success",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/success",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "reserved: /choose-duration",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/choose-duration",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "reserved: /favicon.ico",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/favicon.ico",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "reserved: /robots.txt",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/robots.txt",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "reserved: /apple-touch-icon.png",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/apple-touch-icon.png",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "reserved: /apple-touch-icon-precomposed.png",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/apple-touch-icon-precomposed.png",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "paths"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "no delay",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 0,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "negative delay",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": -1,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "delayMs"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "delay too long",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 60001,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "delayMs"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "fractional delay",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 0.5,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "delayMs"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "delay close to the server timeout",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 15000,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 1
+  },
+  {
+    "case": "probe over http",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "http://192.168.1.10:8080/status"
+    },
+    "others": [],
+    "errors": [],
+    "warnings": 0
+  },
+  {
+    "case": "invalid probe",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "nas"
+    },
+    "others": [],
+    "errors": [
+      "probeUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "probe with another scheme",
+    "instance": {
+      "id": "i1",
+      "name": "Home",
+      "color": "#2563eb",
+      "baseUrl": "https://gate.example.com",
+      "paths": [
+        "/aaa11111",
+        "/bbb22222",
+        "/ccc33333"
+      ],
+      "delayMs": 500,
+      "probeUrl": "ftp://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "probeUrl"
+    ],
+    "warnings": 0
+  },
+  {
+    "case": "several errors",
+    "instance": {
+      "id": "i1",
+      "name": "",
+      "color": "x",
+      "baseUrl": "x",
+      "paths": [],
+      "delayMs": 500,
+      "probeUrl": "https://nas.example.com"
+    },
+    "others": [],
+    "errors": [
+      "baseUrl",
+      "color",
+      "name",
+      "paths"
+    ],
+    "warnings": 0
+  }
+]
