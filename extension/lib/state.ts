@@ -1,5 +1,6 @@
 import { browser } from "wxt/browser";
 import { DEFAULT_SETTINGS, type InstanceRuntime, type Settings } from "./types";
+import { isUnlocked } from "./vault";
 
 /**
  * Settings (in clear, `storage.local`) and the instances' display state
@@ -30,9 +31,14 @@ export async function getRuntime(): Promise<RuntimeMap> {
 
 let queue: Promise<unknown> = Promise.resolve();
 
-/** Serialised writes: two concurrent updates do not overwrite each other. */
+/**
+ * Serialised writes: two concurrent updates do not overwrite each other.
+ * Once locked, nothing is written any more: work still in progress must
+ * not bring back the state the lock has just cleared.
+ */
 export function updateRuntime(mutate: (runtime: RuntimeMap) => void): Promise<RuntimeMap> {
   const next = queue.then(async () => {
+    if (!(await isUnlocked())) return {};
     const runtime = await getRuntime();
     mutate(runtime);
     await browser.storage.session.set({ [RUNTIME_KEY]: runtime });
@@ -48,9 +54,26 @@ export function patchInstance(id: string, patch: Partial<InstanceRuntime>): Prom
   });
 }
 
-export async function clearRuntime(): Promise<void> {
-  await queue;
-  await browser.storage.session.remove(RUNTIME_KEY);
+/**
+ * The background has just started: a sequence or a choice still marked as
+ * in progress was cut short with the previous one (the browser stops it
+ * at will). Without this, its buttons would stay disabled.
+ */
+export function recoverInterrupted(): Promise<RuntimeMap> {
+  return updateRuntime((runtime) => {
+    for (const state of Object.values(runtime)) {
+      if (state.knock?.status === "running") {
+        state.knock = { status: "error", message: "Sequence interrupted by the browser, please try again.", at: Date.now() };
+      }
+      if (state.decision?.sending) state.decision = { ...state.decision, sending: false };
+    }
+  });
+}
+
+export function clearRuntime(): Promise<void> {
+  const next = queue.then(() => browser.storage.session.remove(RUNTIME_KEY));
+  queue = next.catch(() => undefined);
+  return next;
 }
 
 export function onRuntimeChange(callback: (runtime: RuntimeMap) => void): void {

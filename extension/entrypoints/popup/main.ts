@@ -1,7 +1,8 @@
 import "../../assets/common.css";
 import "./style.css";
 import { browser } from "wxt/browser";
-import { formatAgo, h, mount } from "../../lib/dom";
+import { type AccessMap, getAccess, onAccessChange, REMINDER_MS } from "../../lib/access";
+import { formatAgo, formatRemaining, h, mount } from "../../lib/dom";
 import { getRuntime, onRuntimeChange, type RuntimeMap, send } from "../../lib/state";
 import type { Instance, InstanceRuntime } from "../../lib/types";
 import { hasVault, isUnlocked, lock, readVault, unlock } from "../../lib/vault";
@@ -9,20 +10,29 @@ import { hasVault, isUnlocked, lock, readVault, unlock } from "../../lib/vault";
 const app = document.getElementById("app") as HTMLElement;
 let instances: Instance[] = [];
 let runtime: RuntimeMap = {};
+let access: AccessMap = {};
+
+const live = document.getElementById("live") as HTMLElement;
 
 const openOptions = () => {
   void browser.runtime.openOptionsPage();
   window.close();
 };
 
+/** Symbol button: `label` is its tooltip and its name for screen readers. */
+function iconButton(symbol: string, label: string, onclick: () => void): HTMLElement {
+  return h("button", { class: "icon", title: label, "aria-label": label, "data-key": label, onclick }, symbol);
+}
+
 function header(unlocked: boolean): HTMLElement {
   return h(
     "header",
     {},
+    h("img", { class: "logo", src: "/icon/48.png", width: 24, height: 24, alt: "" }),
     h("h1", {}, "G8Keeper"),
-    unlocked && h("button", { class: "icon", title: "Probe now", onclick: () => send({ type: "probe" }) }, "↻"),
-    unlocked && h("button", { class: "icon", title: "Lock", onclick: async () => { await lock(); send({ type: "lock" }); await render(); } }, "🔒"),
-    h("button", { class: "icon", title: "Options", onclick: openOptions }, "⚙"),
+    unlocked && iconButton("↻", "Probe now", () => send({ type: "probe" })),
+    unlocked && iconButton("🔒", "Lock", async () => { await lock(); send({ type: "lock" }); await render(); }),
+    iconButton("⚙", "Options", openOptions),
   );
 }
 
@@ -40,8 +50,8 @@ function renderSetup(): void {
 }
 
 function renderLocked(): void {
-  const input = h("input", { type: "password", placeholder: "Password", autocomplete: "current-password", required: true });
-  const error = h("div", { class: "error" });
+  const input = h("input", { type: "password", placeholder: "Password", "aria-label": "Password", autocomplete: "current-password", required: true });
+  const error = h("div", { class: "error", role: "alert" });
   const button = h("button", { class: "primary", type: "submit" }, "Unlock");
   const form = h(
     "form",
@@ -83,6 +93,33 @@ function probeLine(state: InstanceRuntime, instance: Instance): HTMLElement | nu
   return h("div", { class: "status row" }, h("span", { class: `dot ${probe.status}` }), `${label} · `, ago(probe.at));
 }
 
+/** When the access granted by the last sequence ends; hidden while its duration is being chosen. */
+function accessLine(id: string, state: InstanceRuntime): HTMLElement | null {
+  const end = access[id]?.expiresAt;
+  if (!end) return null;
+  const decision = state.decision;
+  if (decision && !decision.chosen && Date.now() < decision.expiresAt) return null;
+  const left = end - Date.now();
+  if (left <= 0) return h("div", { class: "status muted" }, "Access ended · ", ago(end));
+  return h(
+    "div",
+    { class: `status${left <= REMINDER_MS ? " warning" : ""}` },
+    "Access ends in ",
+    h("span", { "data-until": end }, formatRemaining(left)),
+  );
+}
+
+/** Announces the end of a sequence to screen readers (the cards are redrawn: they cannot do it). */
+function announce(previous: RuntimeMap, next: RuntimeMap): void {
+  for (const { id, name } of instances) {
+    const knock = next[id]?.knock;
+    if (!knock || knock.status === previous[id]?.knock?.status) continue;
+    if (knock.status === "success") live.textContent = `${name}: sequence accepted.`;
+    else if (knock.status === "error") live.textContent = `${name}: ${knock.message}`;
+    else live.textContent = `${name}: knocking…`;
+  }
+}
+
 function knockLine(state: InstanceRuntime): HTMLElement | null {
   const knock = state.knock;
   if (!knock) return null;
@@ -105,7 +142,7 @@ function decisionBlock(id: string, state: InstanceRuntime): HTMLElement | null {
       "div",
       { class: "durations" },
       ...decision.durations.map((duration) =>
-        h("button", { disabled: decision.sending, onclick: () => send({ type: "choose", id, duration }) }, duration),
+        h("button", { "aria-disabled": decision.sending, "data-key": `${id}:${duration}`, onclick: () => { if (!decision.sending) send({ type: "choose", id, duration }); } }, duration),
       ),
     ),
     decision.error && h("div", { class: "error" }, decision.error),
@@ -126,8 +163,12 @@ function instanceCard(instance: Instance): HTMLElement {
         "button",
         {
           class: "primary",
-          disabled: running,
+          // Not `disabled`: it would lose the keyboard focus.
+          "aria-disabled": running,
+          "aria-label": `Knock: ${instance.name}`,
+          "data-key": instance.id,
           onclick: () => {
+            if (running) return;
             send({ type: "knock", id: instance.id });
             send({ type: "activity" });
           },
@@ -138,6 +179,7 @@ function instanceCard(instance: Instance): HTMLElement {
     probeLine(state, instance),
     knockLine(state),
     decisionBlock(instance.id, state),
+    accessLine(instance.id, state),
   );
 }
 
@@ -150,14 +192,17 @@ function renderUnlocked(): void {
     );
     return;
   }
+  // Everything is rebuilt: the keyboard focus goes back to the same button.
+  const key = (document.activeElement as HTMLElement | null)?.dataset["key"];
   mount(app, header(true), ...instances.map(instanceCard));
+  if (key) [...app.querySelectorAll<HTMLElement>("[data-key]")].find((el) => el.dataset["key"] === key)?.focus();
 }
 
 async function render(): Promise<void> {
   if (!(await hasVault())) return renderSetup();
   if (!(await isUnlocked())) return renderLocked();
   instances = (await readVault()).instances;
-  runtime = await getRuntime();
+  [runtime, access] = await Promise.all([getRuntime(), getAccess()]);
   renderUnlocked();
 }
 
@@ -167,10 +212,23 @@ browser.storage.onChanged.addListener((changes, area) => {
 });
 
 onRuntimeChange(async (next) => {
+  announce(runtime, next);
   runtime = next;
   if (await isUnlocked()) renderUnlocked();
   else await render();
 });
+
+onAccessChange(async (next) => {
+  access = next;
+  if (await isUnlocked()) renderUnlocked();
+});
+
+// The background knows a popup is open: no notification then. It may be
+// stopped and started again meanwhile, hence the new connection.
+function connect(): void {
+  browser.runtime.connect({ name: "popup" }).onDisconnect.addListener(connect);
+}
+connect();
 
 // Countdown and "… ago" kept up to date in place; when the countdown
 // ends, redraw to remove the buttons.
@@ -180,6 +238,12 @@ setInterval(() => {
     const remaining = Math.ceil((Number(el.dataset["expires"]) - Date.now()) / 1000);
     if (remaining <= 0) return renderUnlocked();
     el.textContent = `(${remaining} s)`;
+  }
+  for (const el of app.querySelectorAll<HTMLElement>("[data-until]")) {
+    const left = Number(el.dataset["until"]) - Date.now();
+    if (left <= 0) return renderUnlocked();
+    el.textContent = formatRemaining(left);
+    el.parentElement?.classList.toggle("warning", left <= REMINDER_MS);
   }
 }, 1000);
 

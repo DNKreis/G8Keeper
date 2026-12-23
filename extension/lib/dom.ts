@@ -24,6 +24,15 @@ export function mount(root: HTMLElement, ...children: Child[]): void {
   root.replaceChildren(...children.filter((c): c is Node | string => c !== null && c !== undefined && c !== false));
 }
 
+/** Time left, rounded up: `5 h 12 min`, `8 min`. */
+export function formatRemaining(ms: number): string {
+  const total = Math.max(1, Math.ceil(ms / 60_000));
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  if (hours === 0) return `${minutes} min`;
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
+}
+
 export function formatAgo(at: number): string {
   const seconds = Math.round((Date.now() - at) / 1000);
   if (seconds < 60) return "just now";

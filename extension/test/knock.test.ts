@@ -15,6 +15,15 @@ function server(final = response("https://gate.example.com/success?token=t", 200
 }
 
 describe("runKnock", () => {
+  it("requests nothing more once aborted", async () => {
+    const { calls, fetch } = server();
+    const controller = new AbortController();
+    const sleep = async () => controller.abort();
+    const result = await runKnock(instance({ delayMs: 750 }), { fetch, sleep, signal: controller.signal });
+    expect(calls).toHaveLength(1);
+    expect(result).toMatchObject({ ok: false });
+  });
+
   it("requests each segment in order, with GET, no cache or cookies, with the delay in between", async () => {
     const { calls, fetch } = server();
     const sleep = vi.fn(async () => {});

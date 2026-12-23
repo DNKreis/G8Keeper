@@ -25,6 +25,19 @@ L'interface est en anglais.
   `<script type="application/json" id="g8keeper-decision">`, voir
   `src/views/successPage.ts`). Sans choix avant la fin du compte à rebours,
   le serveur applique sa durée par défaut.
+- **Fin de l'accès** : le popup affiche le temps restant, et une
+  notification prévient 10 minutes avant la fin. C'est une estimation : le
+  serveur n'envoie pas la fin réelle, et sans choix la durée la plus courte
+  est supposée. Pour survivre au verrouillage automatique, l'heure de fin
+  est enregistrée en clair avec l'identifiant aléatoire de l'instance, rien
+  d'autre ; coffre verrouillé, le rappel ne nomme pas l'instance.
+- **Notifications** : le résultat d'une séquence, quand le popup est fermé.
+- **Raccourcis clavier** : `Alt+Maj+K` ouvre le popup. Trois autres lancent
+  la première, la deuxième et la troisième instance ; ils n'ont pas de
+  touche tant qu'on n'en choisit pas une dans
+  `chrome://extensions/shortcuts`, ou sous Firefox dans `about:addons` → ⚙
+  → **Gérer les raccourcis d'extensions**. Le coffre doit être
+  déverrouillé.
 - **Sonde** : une requête vers l'URL de sonde. Une réponse, quelle
   qu'elle soit, veut dire « Reachable » ; une connexion impossible ou
   trop lente veut dire « Unreachable ». La sonde se lance à l'ouverture
@@ -35,7 +48,8 @@ L'interface est en anglais.
   (PBKDF2-SHA-256 à 600 000 itérations, AES-256-GCM). Une fois le coffre
   déverrouillé, la clé reste en mémoire de session (`storage.session`) :
   elle s'efface au verrouillage, automatique après 1 h d'inactivité par
-  défaut, et à la fermeture du navigateur. Un mot de passe oublié ne se
+  défaut, et à la fermeture du navigateur. Verrouiller arrête aussi une
+  séquence en cours. Un mot de passe oublié ne se
   récupère pas : il faut tout réinitialiser.
 - **Export / import** (page d'options) : instances et réglages dans un
   fichier JSON chiffré (PBKDF2 + AES-GCM) par un mot de passe choisi à
@@ -60,9 +74,9 @@ Des versions prêtes à l'emploi sont jointes à la
 2. Le glisser dans une fenêtre Firefox (ou `about:addons` → ⚙ →
    **Installer un module depuis un fichier**).
 
-**Mise à jour** : Firefox ne met pas cette extension à jour tout seul.
-Installer le `.xpi` de la nouvelle release : il remplace l'ancien et garde
-la configuration.
+**Mise à jour** : automatique après la version 0.3.0. Jusqu'à la 0.3.0,
+installer une fois à la main le `.xpi` de la nouvelle release : il remplace
+l'ancien et garde la configuration.
 
 ### Brave, Chrome, Edge (non empaquetée)
 
@@ -87,7 +101,7 @@ segments ne sont jamais envoyés : ils restent chiffrés dans le navigateur.
 L'identifiant de l'extension (`gecko.id` dans `wxt.config.ts`) appartient
 au compte addons.mozilla.org qui l'a signée en premier : le remplacer par
 un identifiant à soi (par exemple `g8keeper@votre-domaine`) avant de
-signer.
+signer, et retirer `update_url`, qui pointe vers les releases de ce repo.
 
 1. Créer un compte sur [addons.mozilla.org](https://addons.mozilla.org),
    puis des [clés d'API](https://addons.mozilla.org/developers/addon/api/key/).
@@ -116,7 +130,9 @@ L'extension est versionnée à part du serveur : ses tags sont
 `extension-vX.Y.Z` (les tags `vX.Y.Z` publient l'image du serveur).
 
 1. Augmenter `version` dans `package.json`, le fusionner dans `main`.
-2. `npm run sign:firefox` et `npm run zip`.
+2. `npm run sign:firefox` et `npm run zip`. Le premier écrit aussi
+   `firefox-updates.json`, que les extensions Firefox installées lisent dans
+   la dernière release pour se mettre à jour : ne jamais l'oublier.
 3. Taguer et publier, avec les noms de fichiers fixes dont dépendent les
    liens ci-dessus :
 
@@ -125,7 +141,7 @@ L'extension est versionnée à part du serveur : ses tags sont
    git push origin extension-vX.Y.Z
    Copy-Item .output/signed/*-X.Y.Z.xpi g8keeper-firefox.xpi
    Copy-Item .output/g8keeper-extension-X.Y.Z-chrome.zip g8keeper-chrome.zip
-   gh release create extension-vX.Y.Z g8keeper-firefox.xpi g8keeper-chrome.zip --verify-tag --latest --title "Extension X.Y.Z"
+   gh release create extension-vX.Y.Z g8keeper-firefox.xpi g8keeper-chrome.zip .output/signed/firefox-updates.json --verify-tag --latest --title "Extension X.Y.Z"
    ```
 
 ## Développement
@@ -187,13 +203,15 @@ npm test       # Vitest : coffre, knock, sonde, validation, état, export
 
 ```
 entrypoints/
-  background.ts   knock, choix de durée, sondes, alarmes, badge
+  background.ts   knock, choix de durée, sondes, alarmes, badge, notifications, raccourcis
   popup/          instances, bouton Knock, statut, choix de durée
   options/        instances, réglages, mot de passe
 lib/
   knock.ts        protocole G8Keeper côté client (+ sonde)
   vault.ts        coffre chiffré
   state.ts        réglages, état d'affichage, messages
+  access.ts       fin de l'accès accordé
+  permissions.ts  rend les permissions d'hôte inutilisées
   validation.ts   règles de saisie (mêmes que SEQUENCE_PATHS)
   transfer.ts     export / import chiffré
   colors.ts       palette et saisie hexadécimale

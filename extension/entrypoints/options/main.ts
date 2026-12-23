@@ -3,6 +3,7 @@ import "./style.css";
 import { browser } from "wxt/browser";
 import { isPaletteColor, normalizeHex, PALETTE } from "../../lib/colors";
 import { h, mount } from "../../lib/dom";
+import { releaseUnusedOrigins } from "../../lib/permissions";
 import { getSettings, saveSettings, send } from "../../lib/state";
 import { exportConfig, importConfig, type ImportResult, mergeInstances } from "../../lib/transfer";
 import type { Instance, Settings } from "../../lib/types";
@@ -35,19 +36,36 @@ function header(unlocked: boolean): HTMLElement {
   return h(
     "header",
     {},
+    h("img", { class: "logo", src: "/icon/128.png", width: 32, height: 32, alt: "" }),
     h("h1", {}, "G8Keeper — Options"),
     unlocked &&
       h("button", { onclick: async () => { await lock(); send({ type: "lock" }); } }, "🔒 Lock"),
   );
 }
 
+let fieldCount = 0;
+
 function field(label: string, input: HTMLElement, hint?: string, error?: string, full = false): HTMLElement {
+  const id = `field-${++fieldCount}`;
+  const text = [label, hint && h("span", { class: "hint" }, ` — ${hint}`)];
+  // A group (colour picker) takes its name from the label; an input is tied to it.
+  const group = input instanceof HTMLDivElement;
+  if (group) {
+    input.setAttribute("role", "group");
+    input.setAttribute("aria-labelledby", id);
+  } else {
+    input.id = id;
+  }
+  if (error) {
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", `${id}-error`);
+  }
   return h(
     "div",
     { class: full ? "full" : undefined },
-    h("label", {}, label, hint && h("span", { class: "hint" }, ` — ${hint}`)),
+    group ? h("div", { id, class: "label" }, ...text) : h("label", { htmlFor: id }, ...text),
     input,
-    error && h("div", { class: "error" }, error),
+    error && h("div", { id: `${id}-error`, class: "error" }, error),
   );
 }
 
@@ -56,7 +74,7 @@ function field(label: string, input: HTMLElement, hint?: string, error?: string,
 function renderCreate(): void {
   const pass = h("input", { type: "password", autocomplete: "new-password", required: true, minLength: MIN_PASSWORD_LENGTH });
   const confirm = h("input", { type: "password", autocomplete: "new-password", required: true });
-  const error = h("div", { class: "error" });
+  const error = h("div", { class: "error", role: "alert" });
   const button = h("button", { class: "primary", type: "submit" }, "Create");
   mount(
     app,
@@ -101,7 +119,7 @@ function renderCreate(): void {
 
 function renderLocked(): void {
   const pass = h("input", { type: "password", autocomplete: "current-password", required: true });
-  const error = h("div", { class: "error" });
+  const error = h("div", { class: "error", role: "alert" });
   const button = h("button", { class: "primary", type: "submit" }, "Unlock");
   mount(
     app,
@@ -138,6 +156,7 @@ function renderLocked(): void {
 async function reset(): Promise<void> {
   if (!confirm("Erase every instance and the password? This cannot be undone.")) return;
   await resetVault();
+  await releaseUnusedOrigins([]);
   send({ type: "lock" });
   editing = null;
   await render();
@@ -160,18 +179,15 @@ function newInstance(): Instance {
 async function saveInstances(next: Instance[]): Promise<void> {
   await writeVault({ instances: next });
   instances = next;
+  exportButton.disabled = instances.length === 0;
+  await releaseUnusedOrigins(instances);
   send({ type: "instancesChanged" });
 }
 
 async function removeInstance(instance: Instance): Promise<void> {
   if (!confirm(`Delete the "${instance.name}" instance?`)) return;
-  const rest = instances.filter((i) => i.id !== instance.id);
-  await saveInstances(rest);
-  // Permissions no other instance uses are given back.
-  const stillUsed = new Set(rest.flatMap(originPatterns));
-  const unused = originPatterns(instance).filter((p) => !stillUsed.has(p));
-  if (unused.length) await browser.permissions.remove({ origins: unused }).catch(() => false);
-  renderUnlocked();
+  await saveInstances(instances.filter((i) => i.id !== instance.id));
+  drawInstances();
 }
 
 function instanceList(): HTMLElement {
@@ -186,13 +202,13 @@ function instanceList(): HTMLElement {
         { class: "list-item" },
         h("span", { class: "swatch", style: `background: ${instance.color}` }),
         h("div", { class: "grow" }, h("strong", {}, instance.name), h("div", { class: "hint" }, `${instance.baseUrl} · ${instance.paths.length} knocks · ${instance.delayMs} ms`)),
-        h("button", { onclick: () => edit({ ...instance, paths: [...instance.paths] }, false) }, "Edit"),
+        h("button", { onclick: () => edit({ ...instance, paths: [...instance.paths] }, false), "aria-label": `Edit ${instance.name}` }, "Edit"),
         h(
           "button",
-          { onclick: () => edit({ ...instance, paths: [...instance.paths], id: crypto.randomUUID(), name: `${instance.name} (copy)` }, true), title: "Duplicate" },
+          { onclick: () => edit({ ...instance, paths: [...instance.paths], id: crypto.randomUUID(), name: `${instance.name} (copy)` }, true), "aria-label": `Duplicate ${instance.name}` },
           "Duplicate",
         ),
-        h("button", { class: "danger", onclick: () => void removeInstance(instance) }, "Delete"),
+        h("button", { class: "danger", onclick: () => void removeInstance(instance), "aria-label": `Delete ${instance.name}` }, "Delete"),
       ),
     ),
     h("div", { class: "actions" }, h("button", { class: "primary", onclick: () => edit(newInstance(), true) }, "Add an instance")),
@@ -201,7 +217,7 @@ function instanceList(): HTMLElement {
 
 function edit(instance: Instance, isNew: boolean): void {
   editing = { instance, isNew };
-  renderUnlocked();
+  drawInstances();
   app.querySelector<HTMLInputElement>("form.editor input")?.focus();
 }
 
@@ -276,7 +292,8 @@ function editor(errors: Partial<Record<InstanceField, string>> = {}, warnings: s
     editing = { instance: candidate, isNew };
     const result = validateInstance(candidate, instances);
     if (Object.keys(result.errors).length > 0) {
-      renderUnlocked(result.errors, result.warnings);
+      drawInstances(result.errors, result.warnings);
+      app.querySelector<HTMLElement>('form.editor [aria-invalid="true"]')?.focus();
       return;
     }
     // Called before any `await`: the browser only accepts the permission
@@ -284,13 +301,15 @@ function editor(errors: Partial<Record<InstanceField, string>> = {}, warnings: s
     const granted = browser.permissions.request({ origins: originPatterns(candidate) });
     void (async () => {
       if (!(await granted.catch(() => false))) {
-        renderUnlocked({}, result.warnings, "Access denied: without it, the extension can neither knock nor probe.");
+        drawInstances({}, result.warnings, "Access denied: without it, the extension can neither knock nor probe.");
         return;
       }
-      const next = isNew ? [...instances, candidate] : instances.map((i) => (i.id === candidate.id ? candidate : i));
+      // An import may have removed the instance while it was being edited.
+      const known = instances.some((i) => i.id === candidate.id);
+      const next = known ? instances.map((i) => (i.id === candidate.id ? candidate : i)) : [...instances, candidate];
       await saveInstances(next);
       editing = null;
-      renderUnlocked();
+      drawInstances();
       if (result.warnings.length) alert(result.warnings.join("\n\n"));
     })();
   };
@@ -313,11 +332,11 @@ function editor(errors: Partial<Record<InstanceField, string>> = {}, warnings: s
         field("Probe URL", probeUrl, "protected resource; empty = no probe", errors.probeUrl),
       ),
       warnings.length > 0 && h("div", { class: "stack", style: "margin-top: 0.75rem" }, ...warnings.map((w) => h("div", { class: "warning" }, w))),
-      formError && h("div", { class: "error", style: "margin-top: 0.75rem" }, formError),
+      formError && h("div", { class: "error", role: "alert", style: "margin-top: 0.75rem" }, formError),
       h(
         "div",
         { class: "actions" },
-        h("button", { type: "button", onclick: () => { editing = null; renderUnlocked(); } }, "Cancel"),
+        h("button", { type: "button", onclick: () => { editing = null; drawInstances(); } }, "Cancel"),
         h("button", { class: "primary", type: "submit" }, "Save"),
       ),
     ),
@@ -331,7 +350,7 @@ function settingsSection(): HTMLElement {
   const periodic = h("input", { type: "checkbox", checked: settings.periodicProbe });
   const interval = h("input", { type: "number", min: 1, max: 1440, value: settings.probeIntervalMinutes });
   const timeout = h("input", { type: "number", min: 500, max: 30000, step: 500, value: settings.probeTimeoutMs });
-  const status = h("span", { class: "hint" });
+  const status = h("span", { class: "ok", role: "status" });
   const clamp = (value: string, min: number, max: number, fallback: number) => {
     const n = Math.round(Number(value));
     return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
@@ -354,8 +373,13 @@ function settingsSection(): HTMLElement {
           };
           await saveSettings(settings);
           send({ type: "settingsChanged" });
-          renderUnlocked();
+          // Out of range values were brought back within limits: show them.
+          autoLock.value = String(settings.autoLockMinutes);
+          interval.value = String(settings.probeIntervalMinutes);
+          timeout.value = String(settings.probeTimeoutMs);
+          status.textContent = "Settings saved.";
         },
+        oninput: () => { status.textContent = ""; },
       },
       h(
         "div",
@@ -365,7 +389,7 @@ function settingsSection(): HTMLElement {
         h("div", {}, h("label", { class: "inline" }, periodic, "Periodic background probe")),
         field("Probe interval (min)", interval),
       ),
-      h("div", { class: "actions" }, status, h("button", { class: "primary", type: "submit" }, "Save settings")),
+      h("div", { class: "actions" }, status, h("span", { class: "grow" }), h("button", { class: "primary", type: "submit" }, "Save settings")),
     ),
   );
 }
@@ -374,6 +398,7 @@ function settingsSection(): HTMLElement {
 
 /** File read and decrypted, waiting for the "add" or "replace" choice. */
 let pendingImport: (ImportResult & { fileName: string }) | null = null;
+const exportButton = h("button", { class: "primary", type: "submit" }, "Export");
 
 function download(text: string, fileName: string): void {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -387,8 +412,9 @@ function download(text: string, fileName: string): void {
 function exportForm(): HTMLElement {
   const pass = h("input", { type: "password", autocomplete: "new-password", required: true, minLength: MIN_PASSWORD_LENGTH });
   const confirmPass = h("input", { type: "password", autocomplete: "new-password", required: true });
-  const message = h("div", {});
-  const button = h("button", { class: "primary", type: "submit", disabled: instances.length === 0 }, "Export");
+  const message = h("div", { role: "status" });
+  const button = exportButton;
+  button.disabled = instances.length === 0;
   return h(
     "form",
     {
@@ -424,7 +450,7 @@ function importForm(): HTMLElement {
   if (pendingImport) return importChoice(pendingImport);
   const file = h("input", { type: "file", accept: ".json,application/json", required: true });
   const pass = h("input", { type: "password", autocomplete: "off", required: true });
-  const message = h("div", { class: "error" });
+  const message = h("div", { class: "error", role: "alert" });
   const button = h("button", { class: "primary", type: "submit" }, "Read the file");
   return h(
     "form",
@@ -438,7 +464,7 @@ function importForm(): HTMLElement {
         try {
           if (selected.size > 1_000_000) throw new Error("File too large to be a G8Keeper export.");
           pendingImport = { ...(await importConfig(await selected.text(), pass.value)), fileName: selected.name };
-          renderUnlocked();
+          drawTransfer();
         } catch (e) {
           message.textContent = (e as Error).message;
           button.disabled = false;
@@ -452,7 +478,7 @@ function importForm(): HTMLElement {
 }
 
 function importChoice(result: ImportResult & { fileName: string }): HTMLElement {
-  const message = h("div", { class: "error" });
+  const message = h("div", { class: "error", role: "alert" });
   const apply = (mode: "merge" | "replace") => {
     const next = mergeInstances(instances, result.instances, mode);
     // Before any `await`: the permission request must stay within the click.
@@ -463,18 +489,16 @@ function importChoice(result: ImportResult & { fileName: string }): HTMLElement 
         message.textContent = "Access denied: without it, the imported instances can neither knock nor probe.";
         return;
       }
-      const previous = instances;
       await saveInstances(next);
       if (mode === "replace") {
         settings = result.settings;
         await saveSettings(settings);
         send({ type: "settingsChanged" });
-        const stillUsed = new Set(next.flatMap(originPatterns));
-        const unused = [...new Set(previous.flatMap(originPatterns))].filter((p) => !stillUsed.has(p));
-        if (unused.length) await browser.permissions.remove({ origins: unused }).catch(() => false);
+        drawSettings();
       }
       pendingImport = null;
-      renderUnlocked();
+      if (!editing) drawInstances();
+      drawTransfer();
     })();
   };
   const names = result.instances.map((i) => i.name).join(", ");
@@ -495,7 +519,7 @@ function importChoice(result: ImportResult & { fileName: string }): HTMLElement 
     h(
       "div",
       { class: "actions" },
-      h("button", { type: "button", onclick: () => { pendingImport = null; renderUnlocked(); } }, "Cancel"),
+      h("button", { type: "button", onclick: () => { pendingImport = null; drawTransfer(); } }, "Cancel"),
       h("button", { type: "button", disabled: result.instances.length === 0, onclick: () => apply("merge") }, "Add to the current instances"),
       h("button", { type: "button", class: "danger", onclick: () => apply("replace") }, "Replace everything (instances and settings)"),
     ),
@@ -512,7 +536,7 @@ function securitySection(): HTMLElement {
   const current = h("input", { type: "password", autocomplete: "current-password", required: true });
   const next = h("input", { type: "password", autocomplete: "new-password", required: true, minLength: MIN_PASSWORD_LENGTH });
   const confirmNext = h("input", { type: "password", autocomplete: "new-password", required: true });
-  const message = h("div", {});
+  const message = h("div", { role: "status" });
   const button = h("button", { class: "primary", type: "submit" }, "Change the password");
 
   return h(
@@ -560,8 +584,33 @@ function securitySection(): HTMLElement {
   );
 }
 
-function renderUnlocked(errors?: Partial<Record<InstanceField, string>>, warnings?: string[], formError?: string): void {
-  mount(app, header(true), editing ? editor(errors, warnings, formError) : instanceList(), settingsSection(), transferSection(), securitySection());
+// Each section is redrawn on its own: what is being typed in the others stays.
+let instancesEl: HTMLElement;
+let settingsEl: HTMLElement;
+let transferEl: HTMLElement;
+
+function replaced(old: HTMLElement, next: HTMLElement): HTMLElement {
+  old.replaceWith(next);
+  return next;
+}
+
+function drawInstances(errors?: Partial<Record<InstanceField, string>>, warnings?: string[], formError?: string): void {
+  instancesEl = replaced(instancesEl, editing ? editor(errors, warnings, formError) : instanceList());
+}
+
+function drawSettings(): void {
+  settingsEl = replaced(settingsEl, settingsSection());
+}
+
+function drawTransfer(): void {
+  transferEl = replaced(transferEl, transferSection());
+}
+
+function renderUnlocked(): void {
+  instancesEl = editing ? editor() : instanceList();
+  settingsEl = settingsSection();
+  transferEl = transferSection();
+  mount(app, header(true), instancesEl, settingsEl, transferEl, securitySection());
 }
 
 async function render(): Promise<void> {
