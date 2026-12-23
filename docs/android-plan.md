@@ -160,6 +160,8 @@ Points à traiter, au-delà de la copie de `extension/lib/knock.ts` :
   est plus complexe à gérer. Ton téléphone est entre Android 14 et 16.
 - Identifiant : `io.github.dnkreis.g8keeper`. **Définitif** dès la
   première installation : le changer crée une autre appli.
+- Version cible 36 : à partir de 37, joindre un appareil du réseau local (URL
+  de test) exige une permission. À revoir quand elle sera nécessaire.
 - Dépendances limitées à AndroidX, OkHttp (HTTP) et kotlinx (JSON, coroutines).
 
 | Partie | Rôle | Équivalent dans l'extension |
@@ -168,6 +170,7 @@ Points à traiter, au-delà de la copie de `extension/lib/knock.ts` :
 | `validation` | Règles de saisie | `lib/validation.ts` |
 | `transfer` | Lecture de l'export | `lib/transfer.ts` |
 | `vault` | Stockage chiffré | `lib/vault.ts` |
+| `knock` | Déroulé de la séquence, réseau, état des accès | popup |
 | `ui`, `shortcut`, `tile` | Écrans et points d'entrée | `entrypoints/` |
 
 ## 6. Tests
@@ -177,6 +180,8 @@ Points à traiter, au-delà de la copie de `extension/lib/knock.ts` :
   (export chiffré, page de succès, segments valides et invalides). Un
   changement d'un seul côté casse la CI. Prévoir un mot de passe accentué,
   dont l'encodage peut différer entre les deux plateformes.
+- **Écrans** : vrais écrans sur un téléphone simulé (Robolectric), avec des
+  captures dans `android/app/build/screens`.
 - **Bout en bout** : émulateur contre le vrai serveur G8Keeper en local, avec
   HiPe et Fortigate simulés (version de développement, HTTP local autorisé).
 - **Reverrouillage** : fin du délai, écran verrouillé, appli arrêtée,

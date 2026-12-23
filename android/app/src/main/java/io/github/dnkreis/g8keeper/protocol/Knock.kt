@@ -84,7 +84,7 @@ class KnockClient(
             return KnockResult.Failure("Success page: ${describeError(e)}.")
         }
         if (page.code != 200) return refused(page)
-        return KnockResult.Success(parseDecision(page.body)?.let { PendingChoice(session, origin, it) })
+        return KnockResult.Success(parseDecision(page.body)?.let { SessionChoice(session, origin, it) })
     }
 
     /** The redirect is only followed to the success page of the same origin. */
@@ -101,17 +101,24 @@ class KnockClient(
     )
 }
 
-/** Trust duration to choose after a successful sequence, from the same network and address. */
-class PendingChoice internal constructor(
-    private val client: OkHttpClient,
-    private val origin: HttpUrl,
-    val decision: Decision,
-) {
+/** Trust duration to choose after a successful sequence. */
+interface PendingChoice {
+    val decision: Decision
+
     /**
      * `false` if the server no longer knows the decision (expired, already
      * chosen). Throws an [IOException] if the server cannot be reached.
      */
-    suspend fun choose(duration: String): Boolean {
+    suspend fun choose(duration: String): Boolean
+}
+
+/** Sent from the same network and address as the sequence: the server checks the IP. */
+private class SessionChoice(
+    private val client: OkHttpClient,
+    private val origin: HttpUrl,
+    override val decision: Decision,
+) : PendingChoice {
+    override suspend fun choose(duration: String): Boolean {
         val body = buildJsonObject {
             put("decisionId", decision.decisionId)
             put("duration", duration)

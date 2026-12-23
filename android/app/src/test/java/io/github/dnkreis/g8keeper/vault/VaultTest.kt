@@ -17,37 +17,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.security.ProviderException
-import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTest {
     @get:Rule
     val folder = TemporaryFolder()
-
-    /** Stands for the Android Keystore, which only exists on a phone. */
-    private class FakeGuard : KeyGuard {
-        var key: SecretKey? = null
-        var broken = false
-
-        override fun newKeyCipher(): Cipher {
-            key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
-            return Cipher.getInstance(CIPHER).apply { init(Cipher.ENCRYPT_MODE, key) }
-        }
-
-        override fun openCipher(iv: ByteArray): Cipher {
-            if (broken) throw ProviderException()
-            val current = key ?: throw KeyLostException()
-            return Cipher.getInstance(CIPHER).apply { init(Cipher.DECRYPT_MODE, current, GCMParameterSpec(GCM_TAG_BITS, iv)) }
-        }
-
-        override fun deleteKey() {
-            key = null
-        }
-    }
 
     private val guard = FakeGuard()
     private var prompts = 0
@@ -242,5 +217,21 @@ class VaultTest {
         assertNull(guard.key)
         assertEquals(0, folder.root.list()?.size)
         assertEquals(VaultResult.Done, vault.create(data, accept))
+    }
+
+    @Test
+    fun updateCreatesThenUnlocksWhenNeeded() = runTest {
+        val vault = vault()
+        assertEquals(VaultResult.Done, vault.update(accept) { it.copy(instances = data.instances) })
+        assertEquals(data.instances, vault.data()?.instances)
+        assertEquals(VaultResult.Done, vault.update(accept) { it.copy(relockMinutes = 10) })
+        assertEquals(1, prompts)
+
+        vault.lock()
+        assertEquals(VaultResult.Cancelled, vault.update(cancel) { it.copy(relockMinutes = 30) })
+        assertEquals(VaultState.Locked, vault.state.value)
+        assertEquals(VaultResult.Done, vault.update(accept) { it.copy(probeTimeoutMs = 1000) })
+        assertEquals(VaultData(data.instances, 1000, 10), vault.data())
+        assertEquals(2, prompts)
     }
 }

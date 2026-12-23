@@ -15,8 +15,11 @@ android {
         applicationId = "io.github.dnkreis.g8keeper"
         // Android 11: first version where a key can ask for biometrics or the device PIN.
         minSdk = 30
-        targetSdk = 37
-        versionCode = 3
+        // 36 on purpose: from 37, reaching a device of the local network (probe
+        // URL) needs a permission, which cannot be asked only when useful since
+        // a host name may point to a local address.
+        targetSdk = 36
+        versionCode = 4
         versionName = "0.1.0"
     }
 
@@ -39,6 +42,10 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     lint {
         warningsAsErrors = false
         abortOnError = true
@@ -52,10 +59,14 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.okhttp.tls)
+    testImplementation(libs.robolectric)
 }
 
 // Read by the tests from outside this project: a change there runs them again.

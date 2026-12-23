@@ -133,6 +133,19 @@ class Vault(
         return true
     }
 
+    /**
+     * Changes the content whatever the state: creates the vault the first
+     * time, asks for the fingerprint if it is locked.
+     */
+    suspend fun update(authenticator: Authenticator, transform: (VaultData) -> VaultData): VaultResult {
+        if (mutableState.value == VaultState.Missing) return create(transform(VaultData(emptyList())), authenticator)
+        if (data() == null) {
+            val result = unlock(authenticator)
+            if (result != VaultResult.Done) return result
+        }
+        return guarded { if (data()?.let { save(transform(it)) } == true) VaultResult.Done else VaultResult.Cancelled }
+    }
+
     private suspend fun authenticated(
         authenticator: Authenticator,
         cipher: Cipher,
